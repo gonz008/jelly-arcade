@@ -26,7 +26,7 @@ You need Docker with Compose. On Unraid, install the Compose Manager plugin firs
 
 **To update,** copy the new files over the old ones and run `./install.sh` again. Your games, scores and `.env` stay, the scores are backed up first, and it returns to the previous version if the new one won't start.
 
-To use the ready-made image instead of building, remove the `ARCADE_IMAGE` line from `.env`. While this repository is private that also needs `docker login ghcr.io`.
+To use the ready-made image instead of building, remove the `ARCADE_IMAGE` line from `.env`.
 
 **Keep ports 8585 and 8586 on your home network or a private VPN such as Tailscale. Do not forward them on your router.**
 
