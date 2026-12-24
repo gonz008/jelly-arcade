@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block title %}{{ arcade_name }}{% endblock %}</title><meta name="theme-color" content="#2440E6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%232440E6'/><rect x='6' y='2' width='4' height='7' fill='%23F3C019'/><rect x='3' y='9' width='10' height='4' fill='white'/></svg>">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>{% block body %}{% endblock %}</body></html>

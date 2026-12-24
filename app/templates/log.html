@@ -1,0 +1,2 @@
+{% extends "admin.html" %}{% block title %}Log{% endblock %}
+{% block main %}<div class="head"><h2>Log</h2><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn small">Sign out</button></form></div><section class="panel"><table>{% for r in rows %}<tr><td class="soft sm" style="white-space:nowrap">{{ '{:%b %d, %H:%M}'.format(dt(r.ts)) }}</td><td>{{ r.text }}</td></tr>{% else %}<tr><td>Nothing has happened yet.</td></tr>{% endfor %}</table></section>{% endblock %}

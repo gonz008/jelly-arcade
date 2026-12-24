@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minesweeper</title>
+<style>:root{--bg:#26262E;--ink:#F4F1EA;--btn:#45454F;--hi:#FFB000;--veil:#26262EE0;--w:430px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:600 17px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{width:min(100%,var(--w));display:flex;align-items:center;gap:8px;flex-wrap:wrap}header output{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;margin-right:auto}
+button{font:700 16px system-ui,sans-serif;color:inherit;background:var(--btn);border:0;border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}button[aria-pressed=true]{background:var(--hi);color:var(--bg)}
+#over{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:var(--veil);padding:20px}#over[hidden]{display:none}#over h1{font-size:30px;margin:0}#over p{margin:0;max-width:32ch}#over button{background:var(--hi);color:var(--bg)}
+#g{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:min(100%,430px,calc((100dvh - 90px)*.75))}
+#g button{aspect-ratio:1;min-height:0;padding:0;border-radius:4px;background:#7C8DB5;font-size:clamp(15px,5vmin,24px);font-weight:800;touch-action:manipulation;-webkit-touch-callout:none;min-width:0;color:#fff}#g button.o{background:#E9E5DA;cursor:default}#g button.x{background:#E13A22}#g button.m{background:#E9E5DA}
+#g svg{width:62%;display:block;margin:auto}</style></head><body>
+<header><output><span id="m">18</span> left, <span id="s">0:00</span></output><button id="fl" aria-pressed="false">Flag</button><button id="new">New</button></header><div id="g" aria-label="Minefield"></div><p style="margin:0;font-size:15px">Press and hold, or right-click, to flag.</p>
+<div id="over" hidden role="dialog" aria-live="polite"><h1 id="ot"></h1><p id="op"></p><button id="again">Play again</button></div>
+<script src="/arcade.js"></script>
+<script>
+const $=i=>document.getElementById(i),send=n=>window.Arcade&&Arcade.score(n);
+function over(t,p){$('ot').textContent=t;$('op').textContent=p;$('over').hidden=false;setTimeout(()=>$('again').focus(),50)}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const W=9,H=12,M=18,g=$('g'),INK=['','#2440E6','#0B7A42','#C92F19','#5B2BB5','#8A3B00','#0F6E80','#181A1E','#555963'];
+const FLAG='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v17M6 3l10 4-10 4z" fill="#FFB000" stroke="#181A1E" stroke-width="1.6"/></svg>',MINE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M1 10h18M4 4l12 12M16 4L4 16" stroke="#181A1E" stroke-width="2"/><circle cx="10" cy="10" r="5.5" fill="#181A1E"/></svg>';
+let mine,open,flag,left,done,start,iv,flagging=false;
+const near=i=>{const x=i%W,y=i/W|0,r=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((a||b)&&x+a>=0&&x+a<W&&y+b>=0&&y+b<H)r.push(i+a+b*W);return r},cnt=i=>near(i).filter(n=>mine[n]).length;
+for(let i=0;i<W*H;i++){const b=document.createElement('button');let hold,held;b.onclick=()=>{if(held){held=false;return}flagging&&!open[i]?mark(i):dig(i)};b.oncontextmenu=e=>{e.preventDefault();if(!held)mark(i)};
+ b.onpointerdown=e=>{held=false;if(e.pointerType!=='mouse')hold=setTimeout(()=>{held=true;mark(i);navigator.vibrate?.(15)},380)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold);g.append(b)}
+function reset(){mine=null;open=Array(W*H).fill(false);flag=open.slice();left=W*H-M;done=false;start=0;clearInterval(iv);$('s').textContent='0:00';$('over').hidden=true;draw()}
+function dig(i){if(done||flag[i])return;if(!mine){const safe=new Set([i,...near(i)]),c=[...Array(W*H).keys()].filter(k=>!safe.has(k));mine=Array(W*H).fill(false);for(let k=0;k<M;k++)mine[c.splice(Math.random()*c.length|0,1)[0]]=true;start=Date.now();iv=setInterval(()=>$('s').textContent=mmss(Math.floor((Date.now()-start)/1000)),250)}
+ if(open[i]){const n=near(i);if(cnt(i)&&n.filter(k=>flag[k]).length===cnt(i))for(const k of n)if(!open[k]&&!flag[k]&&!done)reveal(k)}else reveal(i);draw()}
+function reveal(i){const st=[i];while(st.length){const k=st.pop();if(open[k]||flag[k])continue;if(mine[k]){done=true;clearInterval(iv);open[k]='x';draw();setTimeout(()=>over('Boom','That one had a mine under it.'),700);return}open[k]=true;left--;if(!cnt(k))st.push(...near(k))}
+ if(!left&&!done){done=true;clearInterval(iv);const s=Math.max(1,Math.floor((Date.now()-start)/1000));$('s').textContent=mmss(s);send(s);over('Field cleared',`It took you ${mmss(s)}.`)}}
+function mark(i){if(done||open[i])return;flag[i]=!flag[i];draw()}
+function draw(){[...g.children].forEach((b,i)=>{const o=open[i],n=o===true&&cnt(i),show=done&&mine?.[i]&&!flag[i];b.className=o==='x'?'x':o?'o':show?'m':'';if(o===true){b.textContent=n||'';b.style.color=INK[n]}else b.innerHTML=o==='x'||show?MINE:flag[i]?FLAG:'';b.setAttribute('aria-label',`Row ${(i/W|0)+1}, column ${i%W+1}, `+(o?n?n+' nearby':'clear':flag[i]?'flagged':'hidden'))});$('m').textContent=M-flag.filter(Boolean).length}
+$('fl').onclick=()=>{flagging=!flagging;$('fl').setAttribute('aria-pressed',flagging)};$('new').onclick=$('again').onclick=reset;reset();
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "title": "Snake",
+  "description": "Eat apples, grow longer, don't hit the wall.",
+  "genre": "action-arcade",
+  "subgenres": [
+    "arcade-casual"
+  ],
+  "players": "1",
+  "platform": "both",
+  "metric_type": "points",
+  "cap": 286,
+  "entry": "index.html",
+  "thumb": "thumb.svg"
+}

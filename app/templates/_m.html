@@ -1,0 +1,1 @@
+{% macro pic(g) %}{% set u = thumb_url(g) %}{% if u %}<img class="pic" src="{{ u }}" alt="" loading="lazy">{% else %}<span class="pic txt t{{ g.title|length % 6 }}" aria-hidden="true">{{ g.title[:1]|upper }}</span>{% endif %}{% endmacro %}

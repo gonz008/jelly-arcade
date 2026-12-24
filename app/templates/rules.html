@@ -1,0 +1,47 @@
+{% extends "admin.html" %}{% import "_plan.html" as p %}{% block title %}Rules{% endblock %}
+{% block main %}<div class="head"><h2>Rotation rules</h2></div>{% if draft %}<p class="flash" role="status">Preview only. The plan below uses these unsaved rules. Save them to make them real.</p>{% endif %}
+<form method="post" id="r"><input type="hidden" name="csrf" value="{{ csrf() }}">
+<fieldset class="modes"><legend class="sr">How much do you want to control?</legend>
+<label><input type="radio" name="mode" value="simple"{% if c.mode=='simple' %} checked{% endif %}><b>Simple</b><span>Every game takes a turn as a star. Waiting games all come out at the next change.</span></label>
+<label><input type="radio" name="mode" value="advanced"{% if c.mode=='advanced' %} checked{% endif %}><b>Advanced</b><span>Also set slot preferences, arrivals, staples and who sits out.</span></label></fieldset>
+{% macro sel(k) %}<select name="{{ k }}" id="{{ k }}">{% for v, l in C[k].items() %}<option value="{{ v }}"{% if c[k]==v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endmacro %}
+{% macro num(k, lo, hi) %}<input type="number" name="{{ k }}" min="{{ lo }}" max="{{ hi }}" value="{{ c[k] }}">{% endmacro %}
+{% macro tick(k, l) %}<label class="row" style="margin-bottom:18px;flex-wrap:nowrap"><input type="checkbox" name="{{ k }}" value="1"{% if c[k] %} checked{% endif %}> {{ l }}</label>{% endmacro %}
+<section class="panel"><h3>Timing and stars</h3><div class="in two">
+<fieldset><legend>Change the starred games every</legend><div class="row"><input type="number" name="len" min="1" max="60" value="{{ c.len }}" aria-label="How many"><select name="unit" aria-label="Unit">{% for u in ['days','weeks','months'] %}<option{% if c.unit==u %} selected{% endif %}>{{ u }}</option>{% endfor %}</select></div></fieldset>
+<label class="f"><span>Starred games at a time</span>{{ num('stars',1,6) }}</label></div></section>
+<div class="adv">
+<details class="panel"><summary>Who gets a star next</summary><div class="in">
+<label class="f"><span>Stars go to</span>{{ sel('order') }}</label>
+<label class="f"><span>After its turn, a game</span>{{ sel('limbo') }}</label>
+<label class="f"><span>If a slot has nobody waiting for it</span>{{ sel('spare') }}</label>
+{{ tick('only_new', 'Only star games that have never had a star') }}
+<label class="f"><span>Repeat the games I pick by hand every</span><span class="row">{{ num('cycle',0,52) }} rotations</span><span class="soft sm">0 uses each pick once.</span></label></div></details>
+<details class="panel"><summary>New arrivals</summary><div class="in">
+<fieldset><legend>Waiting games that arrive each time</legend><div class="row">from {{ num('intake_min',0,10) }} to {{ num('intake_max',0,10) }}</div></fieldset>
+{{ tick('debut', 'Keep each one secret until it can arrive with a star') }}
+<div data-if="debut=0"><label class="f"><span>A new arrival gets its first star</span>{{ sel('new_star') }}</label><label class="f" data-if="new_star=wait"><span>How long it waits</span><span class="row">{{ num('wait_n',1,20) }} rotations</span></label></div></div></details>
+<details class="panel"><summary>Staples</summary><div class="in">
+<label class="f"><span>Turn starred games into staples</span>{{ sel('promote') }}</label>
+<div class="two" data-if="promote=players"><label class="f"><span>One solo game every</span><span class="row">{{ num('solo_every',0,52) }} rotations</span></label><label class="f"><span>One multiplayer game every</span><span class="row">{{ num('multi_every',0,52) }} rotations</span></label></div>
+<div data-if="promote=slots"><p style="font-weight:700;margin-bottom:8px">One game from each slot every</p>{% for o in slots %}<label class="row slotevery" style="margin-bottom:8px"><span class="letter">{{ letters[loop.index0] }}</span><input type="number" name="s{{ loop.index0 }}_every" min="0" max="52" value="{{ o.every }}"> rotations</label>{% endfor %}<p class="soft sm" style="margin-bottom:18px">0 means never.</p></div>
+<label class="f" data-if="promote=percent"><span>Share of the stars that become staples</span><span class="row">{{ num('pct',1,100) }} %</span><span class="soft sm">Rounded up to whole games.</span></label>
+<div data-if="promote!=off"><label class="f"><span>Choose the winner by</span>{{ sel('picker') }}</label><label class="f"><span>Choose from</span>{{ sel('window') }}</label></div>
+<label class="f"><span>Most staples at once</span>{{ num('staple_cap',0,50) }}<span class="soft sm">0 means no limit, so staples stay for good.</span></label>
+<div data-if="staple_cap!=0"><label class="f"><span>Over the limit, drop the staple</span>{{ sel('cap_pick') }}</label>
+<label class="f"><span>A dropped staple can be starred again after</span><span class="row">{{ num('rest',0,20) }} rotations</span></label>{{ tick('retire', 'A dropped staple can never become one again') }}</div></div></details>
+<section class="panel"><h3>What each slot prefers</h3><div class="in"><p class="soft" style="max-width:68ch">Games that match a slot are placed first. A choice made in one slot is locked for the others. A slot with no match takes whatever is left.</p>
+{% for o in slots %}{% set i = loop.index0 %}<details class="slotbox" data-i="{{ i }}" style="border-top:2px solid var(--ink);padding:12px 0"{% if i>=c.stars %} hidden{% endif %}><summary style="cursor:pointer;min-height:32px"><span class="letter">{{ letters[i] }}</span> {% if i<c.stars %}{{ fits[i]|length }} of {{ total }} games fit{% if fits[i] and fits[i]|length<total %}: {{ fits[i][:5]|join(', ') }}{{ ' and more' if fits[i]|length>5 }}{% endif %}{% else %}New slot{% endif %}</summary><div style="padding-top:14px">
+<fieldset><legend>Players</legend><div class="picks">{% for v, l in [('any','Any'),('single','Solo'),('multi','Multiplayer')] %}<label><input type="radio" name="s{{ i }}_players" value="{{ v }}" data-x="players"{% if o.players==v %} checked{% endif %}>{{ l }}</label>{% endfor %}</div>
+<div class="row multi" style="margin-top:10px"><label class="row">At least <input type="number" name="s{{ i }}_min" min="2" max="99" placeholder="Any" value="{{ o.min or '' }}"></label><label class="row">at most <input type="number" name="s{{ i }}_max" min="2" max="99" placeholder="Any" value="{{ o.max or '' }}"></label></div></fieldset>
+<fieldset><legend>Controls</legend><div class="picks">{% for v, l in [('any','Any'),('touch','Touch'),('keyboard','Keyboard')] %}<label><input type="radio" name="s{{ i }}_control" value="{{ v }}" data-x="control"{% if o.control==v %} checked{% endif %}>{{ l }}</label>{% endfor %}</div></fieldset>
+<fieldset><legend>Genres (none picked means any)</legend><div class="picks">{% for s, l in tags.genres %}<label><input type="checkbox" name="s{{ i }}_genres" value="{{ s }}" data-x="genres"{% if s in o.genres %} checked{% endif %}>{{ l }}</label>{% endfor %}</div></fieldset>
+<fieldset><legend>Subgenres (none picked means any)</legend><div class="picks">{% for s, l in tags.subs %}<label><input type="checkbox" name="s{{ i }}_subs" value="{{ s }}" data-x="subs"{% if s in o.subs %} checked{% endif %}>{{ l }}</label>{% endfor %}</div></fieldset></div></details>{% endfor %}
+<label class="f" style="border-top:2px solid var(--ink);padding-top:14px"><span>If a game fits several slots, it goes to</span><select name="placement">{% for k, l in placements.items() %}<option value="{{ k }}"{% if c.placement==k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label></div></section>
+</div>
+<div class="stick"><span class="soft sm">Rules apply from the next rotation.</span><span class="row"><button class="btn" name="do" value="preview">Preview</button><button class="btn main" name="do" value="save">Save rules</button></span></div></form>
+{% if plan %}<div class="head"><h2 style="font-size:22px">{{ 'With these rules' if draft else 'Coming up' }}</h2></div>{% for r in plan %}<section class="rot"><div class="t"><span>{{ day(r.start) }} to {{ day(r.end) }}</span></div><div class="in">{% for s in r.slots %}<div class="slot"><span class="letter">{{ s.letter }}</span><b>{{ p.nm(G,s.slug) if s.slug else 'Empty' }}</b><span class="soft sm">{{ s.why }}</span></div>{% endfor %}{{ p.events(r, G) }}</div></section>{% endfor %}{% endif %}
+<script>(()=>{const f=document.getElementById('r'),bx=[...f.querySelectorAll('.slotbox')];const val=n=>{const e=f.elements[n];return e.type==='checkbox'?(e.checked?'1':'0'):e.value};
+function shows(){f.querySelectorAll('[data-if]').forEach(e=>{const[,k,op,v]=e.dataset.if.match(/(\w+)(!?=)(.*)/);e.hidden=(val(k)===v)!==(op==='=')})}
+function sync(){const n=+f.stars.value||1;bx.forEach((b,i)=>b.hidden=i>=n);f.querySelectorAll('.slotevery').forEach((e,i)=>e.hidden=i>=n);const own={};bx.forEach((b,i)=>{if(!b.hidden)b.querySelectorAll('[data-x]:checked').forEach(e=>{if(e.value!=='any')own[e.dataset.x+e.value]??=i})});
+bx.forEach((b,i)=>{b.querySelectorAll('[data-x]').forEach(e=>{const o=own[e.dataset.x+e.value];e.disabled=o!==undefined&&o!==i;e.parentNode.title=e.disabled?'Used by slot '+'ABCDEF'[o]:'';if(e.disabled&&e.checked){e.checked=false;if(e.type==='radio')b.querySelector('[data-x="'+e.dataset.x+'"][value=any]').checked=true}});b.querySelector('.multi').hidden=b.querySelector('[value=multi]').checked===false})}f.addEventListener('input',()=>{sync();shows()});sync();shows()})()</script>{% endblock %}

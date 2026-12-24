@@ -1,0 +1,24 @@
+# Your own settings go in .env (copy .env.example). That file is never committed.
+services:
+  arcade:
+    image: ${ARCADE_IMAGE:-ghcr.io/gonz008/jelly-arcade:latest}
+    container_name: arcade-manager
+    user: "${PUID:-99}:${PGID:-100}"
+    restart: unless-stopped
+    ports:
+      - "8585:8585"   # the arcade and its manager
+      - "8586:8586"   # game files only, kept on their own address on purpose
+    environment:
+      TZ: ${TZ:-UTC}
+      ARCADE_NAME: ${ARCADE_NAME:-Jelly Arcade}
+      ADMIN_USERS: ${ADMIN_USERS:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      GAMES_URL: ${GAMES_URL:-}
+    volumes:
+      - ${GAMES_DIR:-/mnt/user/games/html}:/library:ro   # the arcade never changes your games
+      - ${DATA_DIR:-/mnt/cache/appdata/arcade-manager}:/data
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m

@@ -1,0 +1,14 @@
+{
+  "title": "Minesweeper",
+  "description": "Clear the field without hitting a mine.",
+  "genre": "puzzle-logic",
+  "subgenres": [
+    "logic-puzzle"
+  ],
+  "players": "1",
+  "platform": "both",
+  "metric_type": "time",
+  "cap": 36000,
+  "entry": "index.html",
+  "thumb": "thumb.svg"
+}

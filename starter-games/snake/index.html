@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snake</title>
+<style>:root{--bg:#10231B;--ink:#E9F5DF;--btn:#24453A;--hi:#F6C945;--veil:#10231BE6;--w:520px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:600 17px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{width:min(100%,var(--w));display:flex;align-items:center;gap:8px;flex-wrap:wrap}header output{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;margin-right:auto}
+button{font:700 16px system-ui,sans-serif;color:inherit;background:var(--btn);border:0;border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}button[aria-pressed=true]{background:var(--hi);color:var(--bg)}
+#over{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:var(--veil);padding:20px}#over[hidden]{display:none}#over h1{font-size:30px;margin:0}#over p{margin:0;max-width:32ch}#over button{background:var(--hi);color:var(--bg)}
+canvas{width:min(100%,520px,calc(100dvh - 90px));aspect-ratio:1;background:#17322720;touch-action:none;border-radius:6px}</style></head><body>
+<header><output id="s">0</output><button id="pause">Pause</button></header><canvas id="c" width="680" height="680" aria-label="Snake board"></canvas>
+<div id="over" hidden role="dialog" aria-live="polite"><h1 id="ot"></h1><p id="op"></p><button id="again">Play again</button></div>
+<script src="/arcade.js"></script>
+<script>
+const $=i=>document.getElementById(i),send=n=>window.Arcade&&Arcade.score(n);
+function over(t,p){$('ot').textContent=t;$('op').textContent=p;$('over').hidden=false;setTimeout(()=>$('again').focus(),50)}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const N=17,Z=40,g=$('c').getContext('2d');let sn,dir,q,food,t,state,score;
+function reset(){sn=[[8,9],[7,9],[6,9]];dir=[1,0];q=[];score=0;state='ready';$('over').hidden=true;place();$('s').textContent='0';clearTimeout(t);draw()}
+function place(){const f=[];for(let i=0;i<N*N;i++)if(!sn.some(s=>s[0]===i%N&&s[1]===(i/N|0)))f.push([i%N,i/N|0]);food=f[Math.random()*f.length|0]}
+function turn(d){if(state==='over')return;const l=q[q.length-1]||dir;if(d[0]===-l[0]&&d[1]===-l[1])return;if((d[0]!==l[0]||d[1]!==l[1])&&q.length<3)q.push(d);if(state!=='run'){state='run';$('pause').textContent='Pause';clearTimeout(t);tick()}}
+function tick(){dir=q.shift()||dir;const h=[sn[0][0]+dir[0],sn[0][1]+dir[1]],eat=food&&h[0]===food[0]&&h[1]===food[1],body=eat?sn:sn.slice(0,-1);
+ if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||body.some(s=>s[0]===h[0]&&s[1]===h[1]))return end();
+ sn.unshift(h);if(eat){score++;$('s').textContent=score;place();if(!food)return end()}else sn.pop();draw();t=setTimeout(tick,Math.max(75,165-score*2.2))}
+function end(){state='over';draw();send(score);over(food?'Crash!':'You filled the board!','You ate '+score+(score===1?' apple.':' apples.'))}
+function draw(){g.clearRect(0,0,680,680);for(let i=0;i<N*N;i++)if((i%N+(i/N|0))%2===0){g.fillStyle='#1B392E';g.fillRect(i%N*Z,(i/N|0)*Z,Z,Z)}
+ if(food){g.fillStyle='#E8503A';g.beginPath();g.arc(food[0]*Z+20,food[1]*Z+22,15,0,7);g.fill();g.fillStyle='#8FD14F';g.fillRect(food[0]*Z+19,food[1]*Z+3,9,6)}
+ g.lineCap=g.lineJoin='round';g.lineWidth=30;g.strokeStyle='#8FD14F';g.beginPath();sn.forEach((s,i)=>g[i?'lineTo':'moveTo'](s[0]*Z+20,s[1]*Z+20));g.stroke();
+ const[x,y]=sn[0];g.fillStyle='#10231B';for(const k of[-1,1]){g.beginPath();g.arc(x*Z+20+dir[0]*6+dir[1]*k*7,y*Z+20+dir[1]*6+dir[0]*k*7,3.6,0,7);g.fill()}
+ if(state==='ready'||state==='pause'){g.fillStyle='#E9F5DF';g.font='800 30px system-ui';g.textAlign='center';g.fillText(state==='ready'?'Swipe or press an arrow key':'Paused. Swipe or press a key to go on',340,160)}}
+const stop=()=>{if(state==='run'){state='pause';clearTimeout(t);$('pause').textContent='Resume';draw()}};
+$('pause').onclick=()=>{if(state==='run')stop();else if(state==='pause'||state==='ready')turn(dir)};document.addEventListener('visibilitychange',()=>document.hidden&&stop());
+addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]}[e.key];if(d){e.preventDefault();turn(d)}else if(e.key===' '&&state==='run'){e.preventDefault();stop()}});
+let p0;document.body.style.touchAction='none';addEventListener('pointerdown',e=>p0=[e.clientX,e.clientY]);addEventListener('pointermove',e=>{if(!p0)return;const x=e.clientX-p0[0],y=e.clientY-p0[1];if(Math.max(Math.abs(x),Math.abs(y))<22)return;p0=[e.clientX,e.clientY];turn(Math.abs(x)>Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)])});addEventListener('pointerup',()=>p0=null);
+$('again').onclick=reset;reset();
+</script></body></html>

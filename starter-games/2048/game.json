@@ -1,0 +1,14 @@
+{
+  "title": "2048",
+  "description": "Slide and join tiles until you reach 2048.",
+  "genre": "puzzle-logic",
+  "subgenres": [
+    "logic-puzzle"
+  ],
+  "players": "1",
+  "platform": "both",
+  "metric_type": "score",
+  "cap": 4000000,
+  "entry": "index.html",
+  "thumb": "thumb.svg"
+}

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Manager sign-in{% endblock %}
+{% block body %}<header class="bar"><div><h1><a href="{{ url_for('home') }}">{{ arcade_name }}</a></h1></div></header><main class="wrap">{% for c, t in get_flashed_messages(with_categories=true) %}<p class="flash {{ c }}" role="alert">{{ t }}</p>{% endfor %}
+<div class="head"><h2>Manager sign-in</h2></div><form method="post"><label class="f"><span>Password</span><input type="password" name="password" autocomplete="current-password" required autofocus style="max-width:320px"></label><button class="btn main">Sign in</button></form></main>{% endblock %}

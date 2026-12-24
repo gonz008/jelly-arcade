@@ -1,0 +1,14 @@
+{
+  "title": "Memory Match",
+  "description": "Find the pairs alone, or take turns with a friend.",
+  "genre": "party-social",
+  "subgenres": [
+    "memory"
+  ],
+  "players": "1-2",
+  "platform": "both",
+  "metric_type": "moves",
+  "cap": 500,
+  "entry": "index.html",
+  "thumb": "thumb.svg"
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sudoku</title>
+<style>:root{--bg:#EAF0F7;--ink:#16233B;--btn:#CBD9EA;--hi:#1D4ED8;--veil:#EAF0F7E6;--w:480px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:600 17px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{width:min(100%,var(--w));display:flex;align-items:center;gap:8px;flex-wrap:wrap}header output{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;margin-right:auto}
+button{font:700 16px system-ui,sans-serif;color:inherit;background:var(--btn);border:0;border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}button[aria-pressed=true]{background:var(--hi);color:var(--bg)}
+#over{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:var(--veil);padding:20px}#over[hidden]{display:none}#over h1{font-size:30px;margin:0}#over p{margin:0;max-width:32ch}#over button{background:var(--hi);color:var(--bg)}
+#g{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,480px,calc(100dvh - 215px));min-width:270px;aspect-ratio:1;border:3px solid var(--ink);background:var(--ink);gap:1px;container-type:inline-size}
+#g button{min-height:0;padding:0;border-radius:0;background:#fff;font-size:6.4cqw;font-weight:500;color:#1D4ED8;display:grid;place-items:center;min-width:0;line-height:1}#g .f{color:var(--ink);font-weight:800}#g .r{margin-right:2px}#g .b{margin-bottom:2px}
+#g .k{background:#E1EAF6}#g .same{background:#C3D6F5}#g .sel{background:#FFE08A}#g .bad{color:#C2210F;text-decoration:underline}#g i{display:grid;grid-template-columns:repeat(3,1fr);font:600 2.9cqw/1.05 system-ui;width:100%;color:#4C5D7A;text-align:center}
+#p{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,480px)}#p button{font-size:20px;padding:4px}#p small{font-size:13px;font-weight:600}</style></head><body>
+<header><output id="s">0:00</output><button id="easy">New easy</button><button id="std">New standard</button></header><div id="g" role="grid" aria-label="Sudoku"></div><div id="p"></div>
+<div id="over" hidden role="dialog" aria-live="polite"><h1 id="ot"></h1><p id="op"></p><button id="again">Play again</button></div>
+<script src="/arcade.js"></script>
+<script>
+const $=i=>document.getElementById(i),send=n=>window.Arcade&&Arcade.score(n);
+function over(t,p){$('ot').textContent=t;$('op').textContent=p;$('over').hidden=false;setTimeout(()=>$('again').focus(),50)}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let sol,puz,val,note,sel,secs,done,easy,noting=false,iv;const rnd=n=>Math.random()*n|0,shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const peers=[...Array(81)].map((_,i)=>{const r=i/9|0,c=i%9,s=new Set();for(let k=0;k<9;k++){s.add(r*9+k);s.add(k*9+c);s.add(((r/3|0)*3+(k/3|0))*9+(c/3|0)*3+k%3)}s.delete(i);return[...s]});
+const opts=(b,i)=>{let m=0;for(const p of peers[i])m|=1<<b[p];const o=[];for(let v=1;v<10;v++)if(!(m>>v&1))o.push(v);return o};
+/* counts solutions up to a limit, always branching on the tightest cell */
+function solve(b,lim,mix){let best=-1,bo;for(let i=0;i<81;i++)if(!b[i]){const o=opts(b,i);if(!bo||o.length<bo.length){best=i;bo=o;if(o.length<2)break}}if(best<0)return 1;let n=0;for(const v of mix?shuf(bo):bo){b[best]=v;n+=solve(b,lim-n,mix);if(n>=lim){if(!mix)b[best]=0;return n}}b[best]=0;return n}
+function make(e){easy=e;const b=Array(81).fill(0);solve(b,1,true);sol=b.slice();let left=81;const goal=e?42:31;for(const i of shuf([...Array(41).keys()])){if(left<=goal)break;const j=80-i,a=b[i],c=b[j];b[i]=b[j]=0;if(solve(b.slice(),2)>1){b[i]=a;b[j]=c}else left-=i===j?1:2}
+ puz=b;val=b.slice();note=Array(81).fill(0);sel=puz.indexOf(0);secs=0;done=false;$('over').hidden=true;clearInterval(iv);iv=setInterval(()=>{if(!document.hidden&&!done)$('s').textContent=mmss(++secs)},1000);$('s').textContent='0:00';draw()}
+const g=$('g');for(let i=0;i<81;i++){const b=document.createElement('button');b.onclick=()=>{sel=i;draw()};g.append(b)}
+function draw(){const v=val[sel];[...g.children].forEach((b,i)=>{const bad=val[i]&&peers[i].some(p=>val[p]===val[i]);b.className=[puz[i]&&'f',(i%9===2||i%9===5)&&'r',((i/9|0)===2||(i/9|0)===5)&&'b',i===sel?'sel':v&&val[i]===v?'same':peers[sel].includes(i)&&'k',bad&&'bad'].filter(Boolean).join(' ');b.tabIndex=i===sel?0:-1;b.setAttribute('aria-label',`Row ${(i/9|0)+1}, column ${i%9+1}, ${val[i]||'empty'}`);
+ if(val[i]||!note[i])b.textContent=val[i]||'';else{const n=document.createElement('i');for(let k=1;k<10;k++){const s=document.createElement('span');s.textContent=note[i]>>k&1?k:'\u00a0';n.append(s)}b.replaceChildren(n)}});
+ [...$('p').children].forEach((b,k)=>{if(k<9)b.disabled=val.filter(x=>x===k+1).length>=9,b.style.opacity=b.disabled?.35:1});$('nt').setAttribute('aria-pressed',noting)}
+function put(n){if(done||puz[sel])return;if(!n){val[sel]=0;note[sel]=0}else if(noting){val[sel]=0;note[sel]^=1<<n}else{val[sel]=val[sel]===n?0:n;if(val[sel])for(const p of peers[sel])note[p]&=~(1<<n)}draw();
+ if(val.every((v,i)=>v===sol[i])){done=true;if(!easy)send(secs);over('Solved!',`It took you ${mmss(secs)}.`+(easy?' Only standard puzzles go on the leaderboard.':''))}}
+for(let k=1;k<=9;k++){const b=document.createElement('button');b.textContent=k;b.onclick=()=>put(k);$('p').append(b)}
+{const e=document.createElement('button');e.innerHTML='<small>Erase</small>';e.onclick=()=>put(0);const n=document.createElement('button');n.id='nt';n.innerHTML='<small>Notes</small>';n.onclick=()=>{noting=!noting;draw()};$('p').append(e,n);$('p').style.gridTemplateColumns='repeat(6,1fr)';n.style.gridColumn='span 2';e.style.gridColumn='span 1'}
+addEventListener('keydown',e=>{if(!$('over').hidden||e.ctrlKey||e.metaKey)return;const m={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];if(m){e.preventDefault();sel=(sel+m+81)%81;draw();g.children[sel].focus()}else if(/^[1-9]$/.test(e.key))put(+e.key);else if(['Backspace','Delete','0'].includes(e.key))put(0);else if(e.key==='n'){noting=!noting;draw()}});
+$('easy').onclick=()=>make(true);$('std').onclick=()=>make(false);$('again').onclick=()=>make(easy);make(false);
+</script></body></html>

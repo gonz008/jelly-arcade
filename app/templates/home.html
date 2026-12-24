@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}
+{% macro best(g) %}{% if g.best %}<span class="sm">{{ g.best.player }} leads with {{ fmt(g.metric, g.best.value) }}</span>{% endif %}{% endmacro %}
+{% macro card(g) %}<a class="card{% if g.platform=='desktop-only' %} desk{% endif %}" href="{{ url_for('play', slug=g.slug) }}">{{ m.pic(g) }}<span class="in">{% if g.new %}<span class="new">New</span>{% endif %}<b>{{ g.title }}</b><span class="soft sm">{{ players(g) }}</span>{{ best(g) }}</span></a>{% endmacro %}
+{% block body %}<header class="bar"><div><h1>{{ arcade_name }}</h1>{% if is_admin %}<nav><a href="{{ url_for('manage') }}">Manager</a></nav>{% endif %}</div></header>
+<main class="wrap">
+{% if star %}<section class="marquee"><div class="top"><h2>Playing now</h2><span><strong>Changes {{ day(cur.end) }}</strong></span></div><div class="stars">
+{% for l, g in star %}<a class="star{% if g.platform=='desktop-only' %} desk{% endif %}" href="{{ url_for('play', slug=g.slug) }}">{{ m.pic(g) }}<span class="in"><b>{{ g.title }}</b>{% if g.description %}<span>{{ g.description }}</span>{% endif %}<span class="soft sm">{{ players(g) }}</span>{{ best(g) }}</span></a>{% endfor %}
+</div></section>{% endif %}
+{% if staples %}<section class="shelf"><h2>House favorites</h2><div class="cards">{% for g in staples %}{{ card(g) }}{% endfor %}</div></section>{% endif %}
+{% for t, gs in shelves %}<section class="shelf"><h2>{{ t }}</h2><div class="cards">{% for g in gs %}{{ card(g) }}{% endfor %}</div></section>{% endfor %}
+{% if not games %}<div class="empty"><h2>No games out yet</h2><p>Games appear here once they're shown in the manager.</p><a class="btn main" href="{{ url_for('manage') }}">Open the manager</a></div>{% endif %}
+{% set k = games.values()|selectattr('platform','equalto','desktop-only')|list|length %}{% if k %}<p class="keys soft">{{ k }} game{{ 's' if k!=1 }} need{{ 's' if k==1 }} a keyboard, so {{ 'they show' if k!=1 else 'it shows' }} up on a computer only.</p>{% endif %}
+</main>{% endblock %}

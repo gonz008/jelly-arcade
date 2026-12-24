@@ -1,0 +1,8 @@
+.env
+__pycache__/
+.pytest_cache/
+*.db
+*.db-*
+admin-password.txt
+session-key.txt
+/data/

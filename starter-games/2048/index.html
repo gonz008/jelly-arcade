@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2048</title>
+<style>:root{--bg:#F3EFE6;--ink:#2B2A33;--btn:#DAD3C4;--hi:#B4381E;--veil:#F3EFE6E6;--w:460px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:600 17px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{width:min(100%,var(--w));display:flex;align-items:center;gap:8px;flex-wrap:wrap}header output{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;margin-right:auto}
+button{font:700 16px system-ui,sans-serif;color:inherit;background:var(--btn);border:0;border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}button[aria-pressed=true]{background:var(--hi);color:var(--bg)}
+#over{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:var(--veil);padding:20px}#over[hidden]{display:none}#over h1{font-size:30px;margin:0}#over p{margin:0;max-width:32ch}#over button{background:var(--hi);color:var(--bg)}
+#b{position:relative;width:min(100%,460px,calc(100dvh - 130px));aspect-ratio:1;background:#CBC3B2;border-radius:8px;touch-action:none}
+.c,.t{position:absolute;width:22%;height:22%;border-radius:6px;left:calc(2.4% + var(--x)*24.4%);top:calc(2.4% + var(--y)*24.4%)}.c{background:#DDD6C7}
+.t{display:grid;place-items:center;font-weight:800;font-size:clamp(20px,8vmin,40px);transition:left .11s,top .11s}.t.l4{font-size:clamp(16px,6vmin,31px)}.t.new{animation:n .16s}.t.pop{animation:p .16s}
+@keyframes n{from{scale:.3}}@keyframes p{50%{scale:1.13}}@media(prefers-reduced-motion:reduce){.t{transition:none;animation:none!important}}</style></head><body>
+<header><output id="s">0</output><button id="new">New game</button></header><div id="b" aria-label="2048 board"></div><p style="margin:0">Swipe or use the arrow keys. Equal tiles join.</p>
+<div id="over" hidden role="dialog" aria-live="polite"><h1 id="ot"></h1><p id="op"></p><button id="again">Play again</button></div>
+<script src="/arcade.js"></script>
+<script>
+const $=i=>document.getElementById(i),send=n=>window.Arcade&&Arcade.score(n);
+function over(t,p){$('ot').textContent=t;$('op').textContent=p;$('over').hidden=false;setTimeout(()=>$('again').focus(),50)}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const COL={2:'#FFF9EC',4:'#FBE9BE',8:'#F7C66B',16:'#F2A23F',32:'#EA7A35',64:'#D9502B',128:'#5FA777',256:'#3B8C63',512:'#1F7280',1024:'#29539B',2048:'#4A35A8'};
+let tiles,score,won,done,lock;const b=$('b');
+function reset(){tiles=[];score=0;won=done=lock=false;$('over').hidden=true;b.replaceChildren();for(let i=0;i<16;i++){const c=document.createElement('div');c.className='c';c.style.cssText=`--x:${i%4};--y:${i>>2}`;b.append(c)}add();add();draw()}
+const at=(x,y)=>tiles.find(t=>t.x===x&&t.y===y&&!t.dead);
+function add(){const free=[];for(let i=0;i<16;i++)if(!at(i%4,i>>2))free.push(i);const i=free[Math.random()*free.length|0],el=document.createElement('div');el.className='t new';b.append(el);tiles.push({x:i%4,y:i>>2,v:Math.random()<.9?2:4,el})}
+function draw(){for(const t of tiles){t.el.style.setProperty('--x',t.x);t.el.style.setProperty('--y',t.y);t.el.textContent=t.v;t.el.style.background=COL[t.v]||'#2B2A33';t.el.style.color=t.v>16?'#fff':'#2B2A33';t.el.classList.toggle('l4',t.v>999)}$('s').textContent=score.toLocaleString()}
+function plan(dx,dy){let moved=false,gain=0;const line=[0,1,2,3];if(dx>0||dy>0)line.reverse();
+ for(let k=0;k<4;k++){let to=0,last=null;for(const i of line){const t=dx?at(i,k):at(k,i);if(!t)continue;
+  if(last&&last.v===t.v&&!last.m){last.m=true;t.into=last;gain+=t.v*2;moved=true}else{const p=line[to++];if((dx?t.x:t.y)!==p)moved=true;t.p=p;last=t}}}
+ return{moved,gain}}
+function move(dx,dy){if(done||lock)return;const r=plan(dx,dy);if(!r.moved){clean();return}lock=true;
+ for(const t of tiles){const q=t.into||t;if(dx)t.x=q.p;else t.y=q.p;}
+ for(const t of tiles)if(t.into){t.into.nv=t.v*2;t.dead=true}
+ for(const t of tiles){t.el.style.setProperty('--x',t.x);t.el.style.setProperty('--y',t.y)}
+ setTimeout(()=>{for(const t of tiles){t.el.classList.remove('new','pop');if(t.dead)t.el.remove();if(t.nv){t.v=t.nv;void t.el.offsetWidth;t.el.classList.add('pop')}}tiles=tiles.filter(t=>!t.dead);clean();score+=r.gain;add();draw();lock=false;
+  if(!won&&tiles.some(t=>t.v===2048)){won=true;$('s').textContent=score.toLocaleString()+' You made 2048!'}
+  if(tiles.length===16&&![[1,0],[0,1]].some(d=>{const m=plan(...d).moved;clean();return m})){done=true;send(score);over('No moves left','You scored '+score.toLocaleString()+'.')}},110)}
+function clean(){for(const t of tiles){delete t.p;delete t.m;delete t.into;delete t.nv}}
+addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]}[e.key];if(d){e.preventDefault();move(...d)}});
+let p0;document.body.style.touchAction='none';addEventListener('pointerdown',e=>p0=[e.clientX,e.clientY]);addEventListener('pointermove',e=>{if(!p0)return;const x=e.clientX-p0[0],y=e.clientY-p0[1];if(Math.max(Math.abs(x),Math.abs(y))<26)return;p0=null;Math.abs(x)>Math.abs(y)?move(Math.sign(x),0):move(0,Math.sign(y))});addEventListener('pointerup',()=>p0=null);
+$('new').onclick=$('again').onclick=reset;reset();
+</script></body></html>

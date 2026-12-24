@@ -1,0 +1,60 @@
+name: Test and build image
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Tests
+        run: |
+          pip install -q -r requirements.txt pytest
+          python -m pytest -q tests
+
+      - name: Build
+        run: docker build -t jelly-arcade:test .
+
+      # Start it exactly as docker-compose.yml does, with real folders, and look at what it serves.
+      - name: Start the container and check it
+        env:
+          ARCADE_IMAGE: jelly-arcade:test
+          ARCADE_NAME: Smoke Test Arcade
+        run: |
+          mkdir -p "$RUNNER_TEMP/data" && cp -r starter-games "$RUNNER_TEMP/games"
+          sudo chown 99:100 "$RUNNER_TEMP/data"
+          export GAMES_DIR="$RUNNER_TEMP/games" DATA_DIR="$RUNNER_TEMP/data"
+          docker compose up -d
+          for i in $(seq 90); do [ "$(docker inspect -f '{{.State.Health.Status}}' arcade-manager)" = healthy ] && break; sleep 1; done
+          docker logs arcade-manager
+          test "$(docker inspect -f '{{.State.Health.Status}}' arcade-manager)" = healthy
+          docker logs arcade-manager 2>&1 | grep "'new': 5"
+          curl -fsS localhost:8585/ | grep -q "Smoke Test Arcade"
+          curl -fsS localhost:8586/snake/index.html | grep -q "<title>Snake"
+          curl -fsS localhost:8586/arcade.js | grep -q "arcade:score"
+          curl -s -o /dev/null -w '%{redirect_url}' localhost:8585/admin | grep -q /admin/login
+          test "$(docker exec arcade-manager id -u)" = 99
+          docker compose restart && sleep 5 && curl -fsS localhost:8585/healthz
+          docker compose down
+
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for t in latest "1.0.${{ github.run_number }}"; do docker tag jelly-arcade:test "$IMAGE:$t"; docker push "$IMAGE:$t"; done

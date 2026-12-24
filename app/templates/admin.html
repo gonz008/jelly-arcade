@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% import "_m.html" as m with context %}
+{% block body %}<header class="bar"><div><h1><a href="{{ url_for('manage') }}">Arcade manager</a></h1><a class="fam" href="{{ url_for('home') }}">Family view</a><nav>
+{% for p, f, t in [('manage','manage','Games'),('schedule','schedule','Schedule'),('rules','rules','Rules'),('tags','tags','Genres'),('log','logs','Log')] %}<a href="{{ url_for(f) }}"{% if page==p %} aria-current="page"{% endif %}>{{ t }}</a>{% endfor %}</nav></div></header>
+<main class="wrap">{% for c, t in get_flashed_messages(with_categories=true) %}<p class="flash {{ c }}" role="status">{{ t }}</p>{% endfor %}{% block main %}{% endblock %}</main>{% endblock %}

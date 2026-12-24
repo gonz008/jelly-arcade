@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}{{ g.title }}{% endblock %}
+{% block body %}<div class="playing"><div class="playbar"><a href="{{ url_for('home') }}">Back</a><b>{{ g.title }}</b>{% if g.metric!='none' %}<button id="openboard">Scores</button>{% endif %}<button id="openname">Add name</button></div>
+<iframe id="frame" src="{{ src }}" title="{{ g.title }}" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-downloads"></iframe></div>
+<dialog id="board" aria-labelledby="bh"><h2 id="bh">{{ METRIC[g.metric][0] }}</h2><table><tbody id="rows">{% for r in board %}<tr><td>{{ loop.index }}</td><td>{{ r.player }}</td><td class="n">{{ fmt(g.metric, r.value) }}</td></tr>{% else %}<tr><td>No scores yet. {{ 'Finish a round to be first.' if g.hook else "This game doesn't send scores yet." }}</td></tr>{% endfor %}</tbody></table><form method="dialog" style="margin-top:16px"><button class="btn main">Keep playing</button></form></dialog>
+<dialog id="name" aria-labelledby="nh"><h2 id="nh">Who's playing?</h2><form id="nameform"><div class="picks" style="margin-bottom:12px">{% for p in who %}<button type="button" class="btn small" data-p="{{ p }}">{{ p }}</button>{% endfor %}</div><label class="f"><span>Name</span><input type="text" id="pname" maxlength="20" autocomplete="off" required></label><div class="row"><button class="btn main">Play as this name</button><button type="button" class="btn" id="skip">Not now</button></div></form></dialog>
+<script>
+(()=>{const slug={{ g.slug|tojson }},$=i=>document.getElementById(i),frame=$('frame');let me='',held=null,t;
+try{me=localStorage.getItem('arcade-player')||''}catch(e){}
+const label=()=>$('openname').textContent=me||'Add name';label();
+const toast=m=>{$('toast')?.remove();const d=document.createElement('div');d.id='toast';d.setAttribute('role','status');d.textContent=m;document.body.append(d);clearTimeout(t);t=setTimeout(()=>d.remove(),5000)};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug,player:me,...b})});
+const ask=()=>{$('pname').value=me;if(!$('name').open)$('name').showModal()};
+async function save(v){try{const r=await post('/api/scores',{value:v}),j=await r.json();if(!r.ok)return toast(j.error);
+ $('rows').replaceChildren(...j.board.map((x,i)=>{const tr=document.createElement('tr');[i+1,x.player,x.value].forEach((c,k)=>{const td=document.createElement('td');td.textContent=c;if(k==2)td.className='n';tr.append(td)});return tr}));
+ const o=n=>n+(['th','st','nd','rd'][(n%100>>3^1&&n%10)]||'th');toast(j.best?`Saved. ${me} is ${o(j.rank)}.`:`Saved. ${me}'s best still stands, in ${o(j.rank)}.`)}catch(e){toast("The score didn't save. Check the connection and play another round.")}}
+addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.data?.type!=='arcade:score'||!Number.isFinite(e.data.score))return;
+ {% if g.metric!='none' %}if(me)save(e.data.score);else{held=e.data.score;ask()}{% endif %}});
+$('openname').onclick=ask;$('openboard')?.addEventListener('click',()=>$('board').showModal());
+$('board').addEventListener('close',()=>frame.focus());$('name').addEventListener('close',()=>{held=null;frame.focus()});$('skip').onclick=()=>$('name').close();
+const pick=n=>{me=n.trim().slice(0,20);if(!me)return;try{localStorage.setItem('arcade-player',me)}catch(e){}label();const h=held;$('name').close();if(h!==null)save(h)};
+$('nameform').onsubmit=e=>{e.preventDefault();pick($('pname').value)};document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>pick(b.dataset.p));
+let secs=0;const iv=setInterval(()=>{if(!document.hidden&&++secs>=20){clearInterval(iv);post('/api/plays',{}).catch(()=>{})}},1000);frame.onload=()=>frame.focus()})();
+</script>{% endblock %}
