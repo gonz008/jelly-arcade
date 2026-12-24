@@ -55,19 +55,21 @@ elif running; then
 fi
 
 say "Getting the image"
-old=$(docker inspect -f '{{.Image}}' $C 2>/dev/null || true)
+# Keep the working version under its own name first: Docker can drop it as soon as a new one is built.
+old=; if running && docker tag "$(docker inspect -f '{{.Image}}' $C)" jelly-arcade:rollback; then old=1; fi
 case $IMAGE in */*) docker compose pull -q;; *) docker build -q -t "$IMAGE" . >/dev/null;; esac
 
 start() {
   docker compose up -d --force-recreate >/dev/null 2>&1 || return 1
-  for _ in $(seq 100); do [ "$(docker inspect -f '{{.State.Health.Status}}' $C 2>/dev/null)" = healthy ] && return 0; sleep 1; done
+  for _ in $(seq 100); do [ "$(docker inspect -f '{{.State.Health.Status}}' $C 2>/dev/null)" = healthy ] && return 0
+    [ "$(docker inspect -f '{{.RestartCount}}' $C 2>/dev/null || echo 0)" -lt 4 ] || return 1     # it keeps crashing
+    sleep 1; done
   return 1
 }
 say "Starting"
 if ! start; then
   docker logs --tail 40 $C >&2 || true
   if [ -n "$old" ]; then
-    docker tag "$old" jelly-arcade:rollback
     if ARCADE_IMAGE=jelly-arcade:rollback start; then die "The new version didn't start, so the previous one is running again."; fi
   fi
   die "The arcade didn't start. The messages above say why."

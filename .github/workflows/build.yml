@@ -51,6 +51,9 @@ jobs:
           if sudo ./install.sh; then echo "a broken version was accepted"; exit 1; fi
           curl -fsS localhost:8585/ | grep -q "Smoke Test Arcade"
           git checkout app/app.py
+          echo "--- and a good version after that"
+          sudo ./install.sh
+          test "$(docker inspect -f '{{.Config.Image}}' arcade-manager)" = jelly-arcade:local
 
       - name: Publish
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
