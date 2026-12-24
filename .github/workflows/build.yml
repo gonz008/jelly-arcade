@@ -28,33 +28,32 @@ jobs:
           pip install -q -r requirements.txt pytest
           python -m pytest -q tests
 
-      - name: Build
-        run: docker build -t jelly-arcade:test .
-
-      # Start it exactly as docker-compose.yml does, with real folders, and look at what it serves.
-      - name: Start the container and check it
-        env:
-          ARCADE_IMAGE: jelly-arcade:test
-          ARCADE_NAME: Smoke Test Arcade
+      # Install it the way a person would: fresh, again as an update, then with a broken version.
+      - name: Install, update and roll back for real
         run: |
-          mkdir -p "$RUNNER_TEMP/data" && cp -r starter-games "$RUNNER_TEMP/games"
-          sudo chown 99:100 "$RUNNER_TEMP/data"
-          export GAMES_DIR="$RUNNER_TEMP/games" DATA_DIR="$RUNNER_TEMP/data"
-          docker compose up -d
-          for i in $(seq 90); do [ "$(docker inspect -f '{{.State.Health.Status}}' arcade-manager)" = healthy ] && break; sleep 1; done
-          docker logs arcade-manager
-          test "$(docker inspect -f '{{.State.Health.Status}}' arcade-manager)" = healthy
-          docker logs arcade-manager 2>&1 | grep "'new': 5"
+          shellcheck -S warning install.sh
+          G="$RUNNER_TEMP/games/html" D="$RUNNER_TEMP/data"
+          sed -i "s|^GAMES_DIR=.*|GAMES_DIR=$G|; s|^DATA_DIR=.*|DATA_DIR=$D|" .env.example
+          sudo ARCADE_NAME="Smoke Test Arcade" TZ=America/New_York ./install.sh
           curl -fsS localhost:8585/ | grep -q "Smoke Test Arcade"
           curl -fsS localhost:8586/snake/index.html | grep -q "<title>Snake"
-          curl -fsS localhost:8586/arcade.js | grep -q "arcade:score"
           curl -s -o /dev/null -w '%{redirect_url}' localhost:8585/admin | grep -q /admin/login
-          test "$(docker exec arcade-manager id -u)" = 99
-          docker compose restart && sleep 5 && curl -fsS localhost:8585/healthz
-          docker compose down
+          test "$(docker exec arcade-manager date +%Z)" != UTC
+          test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' arcade-manager)" = true
+          docker tag jelly-arcade:local jelly-arcade:tested
+          echo "--- update: a game removed by hand must stay removed, the password must not change"
+          sudo rm -r "$G/snake"; before=$(sudo cat "$D/admin-password.txt" | sha256sum)
+          sudo ARCADE_NAME="Ignored" ./install.sh
+          test ! -e "$G/snake" && curl -fsS localhost:8585/ | grep -q "Smoke Test Arcade"
+          test "$before" = "$(sudo cat "$D/admin-password.txt" | sha256sum)" && sudo ls "$D" | grep -q before-update
+          echo "--- a version that can't start"
+          sed -i '1i raise SystemExit("broken on purpose")' app/app.py
+          if sudo ./install.sh; then echo "a broken version was accepted"; exit 1; fi
+          curl -fsS localhost:8585/ | grep -q "Smoke Test Arcade"
+          git checkout app/app.py
 
       - name: Publish
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          for t in latest "1.0.${{ github.run_number }}"; do docker tag jelly-arcade:test "$IMAGE:$t"; docker push "$IMAGE:$t"; done
+          for t in latest "1.0.${{ github.run_number }}"; do docker tag jelly-arcade:tested "$IMAGE:$t"; docker push "$IMAGE:$t"; done

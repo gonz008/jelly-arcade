@@ -11,28 +11,22 @@ Drop a game's folder into a share and it turns up in the manager. The arcade onl
 
 ## Install
 
-You need Docker with Compose. On Unraid, install the Compose Manager plugin first. The commands below use Unraid paths; change them in `.env` for other servers.
+You need Docker with Compose. On Unraid, install the Compose Manager plugin first.
 
-1. Get the files onto the server, for example into `/mnt/cache/appdata/jelly-arcade-src`, with `git clone` or by downloading the ZIP from GitHub.
-2. In that folder:
+**With Claude Code:** open this folder in Claude Code on a computer that can reach your server and ask it to install the arcade. `CLAUDE.md` tells it how.
 
-   ```
-   cp .env.example .env
-   mkdir -p /mnt/user/games/html /mnt/cache/appdata/arcade-manager
-   cp -rn starter-games/* /mnt/user/games/html/
-   chown -R 99:100 /mnt/user/games/html /mnt/cache/appdata/arcade-manager
-   ```
+**By hand:**
 
-3. Edit `.env` to set the arcade's name, your time zone and any other folders.
-4. Start it, either way:
-   - **From the ready-made image:** `docker compose up -d`. While this repository is private, first run `docker login ghcr.io` with your GitHub name and a token that has only the `read:packages` permission.
-   - **Built on your server:** `docker build -t jelly-arcade .` with `ARCADE_IMAGE=jelly-arcade` in `.env`, then `docker compose up -d`.
-5. Read the manager password with `cat /mnt/cache/appdata/arcade-manager/admin-password.txt`. To choose your own, edit that file.
-6. Open `http://your-server:8585`, then `/admin` for the manager, and press "Show all" on the starter games.
+1. Copy this folder to the server, for example to `/mnt/cache/appdata/jelly-arcade-src`.
+2. In that folder, on the server: `ARCADE_NAME="Our Arcade" TZ=America/New_York ./install.sh`
+3. Read the manager password with `cat /mnt/cache/appdata/arcade-manager/admin-password.txt`. To choose your own, edit that file.
+4. Open `http://your-server:8585/admin`, sign in, and press "Show all" on the starter games.
 
-`docker inspect arcade-manager --format '{{.State.Health.Status}}'` should say `healthy`.
+`install.sh` checks the server, makes the folders, builds the image, starts it and verifies the result. Settings are in `.env`; the defaults suit Unraid, so on other servers copy `.env.example` to `.env` and change the folders first.
 
-To update from the image: `docker compose pull && docker compose up -d`. Your games, scores and settings stay.
+**To update,** copy the new files over the old ones and run `./install.sh` again. Your games, scores and `.env` stay, the scores are backed up first, and it returns to the previous version if the new one won't start.
+
+To use the ready-made image instead of building, remove the `ARCADE_IMAGE` line from `.env`. While this repository is private that also needs `docker login ghcr.io`.
 
 **Keep ports 8585 and 8586 on your home network or a private VPN such as Tailscale. Do not forward them on your router.**
 
