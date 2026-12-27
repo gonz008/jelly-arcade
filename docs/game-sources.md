@@ -252,6 +252,16 @@ It was installed and played in a browser here, rather than judged from its READM
 - **It is not a phone game as it stands.** At iPhone size the top bar is cut off, the minimap
   lands on top of the chat, and the whole tower hotbar is off the bottom of the screen. There
   are no on-screen controls. Install it `desktop-only` unless someone does the layout work.
+- **No controller support, in this or any of them.** Six tower defenses were searched for
+  Gamepad API code on 27 December 2026 — TDOnline, defend_the_crystal, project-trio/td,
+  ROOZ-BEH, open-td and html5-tower-defense — and not one mentions a gamepad anywhere.
+  TDOnline's scheme is mouse-anchored: pick a building with keys 1 to 6 then **click a tile**
+  to place it, right-click to move the builder or cancel, U to upgrade, X to sell, WASD to pan,
+  wheel to zoom, Space to jump to your base, R to ready up. Everything that happens at a
+  *place* needs a pointer, so a controller only works through cursor emulation, which means
+  steering a mouse with a thumbstick. If controller play ever matters, TDOnline is still the
+  most adaptable of the six, because it already has a builder character that placement could
+  be anchored to instead of the cursor.
 - **It pulls a font from Google.** Harmless, but on a tailnet with no internet it falls back to
   a system font. Vendor the font into the folder if that matters.
 
