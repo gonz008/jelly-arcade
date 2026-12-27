@@ -126,7 +126,9 @@ Static or near enough, phone friendly, and all with a real licence.
 | FireRed-RPG | https://github.com/blackscythe123/FireRed-RPG | fan-work, Nintendo IP | Personal use, tailnet only. On-screen D-pad, 20 species, save codes. |
 | conducted | https://github.com/githumps/conducted | fan-work | Personal use, tailnet only. Also the source of the `mobile-controls.js` touch layer to lift into keyboard-only games. |
 | Ludus | https://github.com/Mcfunkypants/Ludus | MIT | Platformer. Metric `completion_time`. |
-| Endless Runner | https://github.com/MehediNoorNeo/Endless-Runner-Game | MIT | Static. |
+| Endless Runner ("Cyber Horizon") | https://github.com/MehediNoorNeo/Endless-Runner-Game | MIT | Static. On-screen touch buttons and swipe, desktop keyboard too. |
+| Metro Dash 3D | https://github.com/mohamed-ibrahim-hamdi/endless-runner | **Cleared by the author, 27 December 2026.** No licence file in the repo, so keep the written permission with the project records. | The stranger runner, and the easiest 3D game on this list: five files, Three.js vendored in the repo, no build step and no CDN call, so it works with no internet. Subway-Surfers-style with original art. 1.2 MB. |
+| Endless Runner (Ultimate Edition) | https://github.com/faizankhan1428/Endless_Runner_Game | **Cleared by the author, 27 December 2026.** README says MIT but the repo has no licence file; keep the permission with the project records. | Canvas, mobile-responsive, with power-ups, difficulties and daily challenges. It carries a `package.json` and a `vercel.json`, but the game itself is `index.html` plus `assets` and `scripts` — serve the folder and check it runs before assuming a build is needed. |
 | Arkanoid | https://github.com/bocaletto-luca/Arkanoid | GPL-3.0 | Static, several input types. |
 | GameNest | https://github.com/absswds/GameNest | confirm | 32 small games in one folder. Decide whether it goes in as one entry or gets split. |
 | PlugIdle | https://github.com/NickOverstreet/PlugIdle | confirm | Saves to the browser today. Server saves would need the sign-in work, which is not built. |
@@ -146,6 +148,7 @@ Static or near enough, phone friendly, and all with a real licence.
 | Sokoban | https://github.com/klevze/sokoban | Swipe or D-pad |
 | Asteroids | https://github.com/dmcinnes/HTML5-Asteroids | Chosen 27 Dec 2026. MIT, static, no build. It carries an `ipad.js`, so some touch support exists, but nobody has tested it — install as `desktop-only` and promote it to `touch` only after someone plays it on a phone. The code is old, down to jQuery 1.4.1. |
 | Open Tower Defense | https://github.com/lorgan3/open-td | Build step (vite). **The pick of the tower defenses.** GPL-3.0, licence file read 27 Dec 2026. The play area grows outward each wave instead of following a fixed path, and its 1.0.0 release was a mobile pass over the menus. Touch handling is in the renderer, so `touch` is likely, but test it. The repository is 41 MB of art, so clone with `--depth 1`. Solo only. |
+| void-runner | https://github.com/s71601500-prog/void-runner | Build step (vite). **Cleared by the author, 27 December 2026**; no licence file in the repo, so keep the permission with the project records. Neon 3D runner with touch controls, a quadcopter pilot, and upgrades bought with collected cores. Progress saves to the browser. |
 | Slay the Web | https://github.com/oskarrough/slaytheweb | Build step |
 | Monkeytype | https://github.com/monkeytypegame/monkeytype | Build step, frontend only. Keyboard game, so `desktop-only`. |
 | open-taiko | https://github.com/sammwyy/open-taiko | You supply songs and beat charts per song. The slowest of these to finish. |
@@ -207,23 +210,25 @@ return nothing.
   website, not a GitHub account, so there was nothing to clone. Playable there, not
   self-hostable. The "weird endless runner" slot is still open — see below.
 
-### Two slots that could not be filled
+### One slot that could not be filled
 
 **Co-op tower defense.** There is no co-op browser tower defense that can be self-hosted and
 left alone. The one real candidate, `mniedermaier/ZAStd`, runs its co-op through Supabase, a
 cloud service, which breaks the tailnet-only rule unless Supabase is self-hosted as well.
 Leave the slot empty rather than take that on.
 
-**A second, stranger endless runner.** Four were checked on 27 December 2026 and three were
-rejected for the licence rule, so nobody needs to check them again:
+The stranger-runner slot is filled. Three runners had no licence file when checked on
+27 December 2026 and their authors were asked; all three granted permission the same day, so
+Metro Dash 3D, Endless Runner (Ultimate Edition) and void-runner are now on the list above.
 
-- `mohamed-ibrahim-hamdi/endless-runner` (Metro Dash 3D) — a genuinely good fit otherwise:
-  3D, Three.js vendored in the repo, no build step, no CDN. **No LICENSE file.**
-- `faizankhan1428/Endless_Runner_Game` — README claims MIT. **No LICENSE file.**
-- `s71601500-prog/void-runner` — 3D with touch controls. **No LICENSE file.**
+## Games cleared by their author rather than by a licence
 
-A README saying "MIT" with no licence file in the repository is not a grant to rely on. Any of
-the three becomes usable the moment its author adds one, which is worth an ask.
+Four games here carry no licence file and are installed on the author's written permission
+instead: **Claude Ware**, **Metro Dash 3D**, **Endless Runner (Ultimate Edition)** and
+**void-runner**. For each, keep the author's message with the project records, because the
+repository shows nothing. Permission given to this household is not a public licence, so
+these four stay on the tailnet and are not re-shared, and none of them may be used as a
+reason to relax the licence rule for anything else.
 
 ## Deliberately left out
 
