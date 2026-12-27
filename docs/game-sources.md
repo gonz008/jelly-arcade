@@ -226,7 +226,7 @@ carry no licence at all. Nothing here is installed yet; it needs a decision.
 | https://github.com/towerstorm/game | **Apache-2.0** | up to 5 players | touch code in the frontend | Sep 2018 | CoffeeScript and PixiJS, 41 MB. A 2013-era stack — real work to stand up. |
 | https://github.com/project-trio/td | **ISC** | multiplayer | none found | Aug 2021 | three.js, Vue and socket.io. No Dockerfile. Mouse game. |
 | https://github.com/satoLG/defend_the_crystal | **none** | 1–4, pick a class | **yes** | Sep 2026 | Node and Socket.IO, authoritative server, ~18 Hz snapshots. npm workspaces monorepo. The best phone fit of the six. |
-| https://github.com/maxicorppllc/TDOnline | **none** | yes, party codes | none found | Oct 2026 | **Has a Dockerfile.** One command serves client and server on one port. The easiest to run. |
+| https://github.com/maxicorppllc/TDOnline | **none** | yes, party codes | **no — see below** | Oct 2026 | **Has a Dockerfile.** One command serves client and server on one port. The easiest to run. |
 | https://github.com/ROOZ-BEH-T2565/tower-defense | **none** | 2–4, shared base and gold | none found | Nov 2026 | `node server/server.js` on port 8080, built for everyone on one network. The host's browser runs the simulation, which means the game ends if the host closes the tab. |
 | https://github.com/mniedermaier/ZAStd | not checked | yes | — | — | Co-op runs through Supabase, a cloud service. **Fails the tailnet rule** unless Supabase is self-hosted too. |
 
@@ -235,6 +235,25 @@ in 3D, towers built as a maze, a lobby with five-letter room codes, upgrade and 
 after wave — everything but the packaging. `maxicorppllc/TDOnline` is closest on packaging:
 one Node process serving client and multiplayer on one port, a Dockerfile, and a solo
 practice mode against bots, exactly as the original was built. Neither is both.
+
+#### TDOnline, actually run and looked at — 27 December 2026
+
+It was installed and played in a browser here, rather than judged from its README.
+
+- **It works, and it installs in seconds.** One real dependency. `npm ci` then `npm run dev`
+  serves the game and the multiplayer on one port. It wants Node 24; it ran on Node 22 with a
+  warning.
+- **The game:** pixel-art top-down. Everyone spawns around a portal with two minutes to build,
+  then the horde pours out and rushes every base at once, with a miniboss every five waves.
+  When a base falls, its share of the horde moves to its neighbours, so helping each other is
+  the point. Thirty waves. Map sizes for 4, 8 or 16 players. There is a walkable builder
+  character, a six-tower hotbar with prices, a shockwave ability, a minimap, and chat. The
+  offline practice mode fills the other bases with bots who chat.
+- **It is not a phone game as it stands.** At iPhone size the top bar is cut off, the minimap
+  lands on top of the chat, and the whole tower hotbar is off the bottom of the screen. There
+  are no on-screen controls. Install it `desktop-only` unless someone does the layout work.
+- **It pulls a font from Google.** Harmless, but on a tailnet with no internet it falls back to
+  a system font. Vendor the font into the folder if that matters.
 
 #### If `defend_the_crystal` is the one chosen — what hosting it actually takes
 
