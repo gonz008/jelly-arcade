@@ -200,24 +200,43 @@ return nothing.
   `reactle`, which points here. **Settled:** Wordle is now `modem7/react-wordle`, in batch 1.
 - `https://github.com/dmcinnes/asteroids` — the name was wrong. **Settled:** Asteroids is now
   `dmcinnes/HTML5-Asteroids`, under "static but needs work".
-- `ayhoung/open-tower-defense` — the account is alive, but it holds a trading script, two
-  forks and a config tool, and no game of any kind. The entry was most likely wrong when it
-  was written rather than deleted since. **Settled:** `lorgan3/open-td` is the pick, with
-  `oldj/html5-tower-defense` as the no-build fallback. Neither is co-op, so the co-op
-  tower-defense slot stays empty — see below.
+- `ayhoung/open-tower-defense` — **the roster was right and this repository was real.** A
+  cached copy of its README describes exactly what the roster recorded: a co-op multiplayer
+  maze tower defense in TypeScript and three.js, with a solo mode, co-op invite links and
+  five-letter codes, one Node process serving both the built client and the multiplayer on a
+  single port, and a Dockerfile on port 5200. It has since been deleted or made private: the
+  page now errors and git cannot reach it. Nothing can be done with it unless the author
+  restores it, which is worth an ask, because it was the best-shaped fit of anything found.
+  **Settled for solo play:** `lorgan3/open-td`, with `oldj/html5-tower-defense` as the
+  no-build fallback. For co-op, see the candidates below.
 - `SceneCraft/stunt-run` — never a GitHub project. Stunt Run is a free endless runner on a
   film backlot that plays in the browser at `scenecraft.ink/games/stunt-run`; SceneCraft is a
   website, not a GitHub account, so there was nothing to clone. Playable there, not
   self-hostable. The "weird endless runner" slot is still open — see below.
 
-### One slot that could not be filled
+### Co-op tower defense — candidates, none installed yet
 
-**Co-op tower defense.** There is no co-op browser tower defense that can be self-hosted and
-left alone. The one real candidate, `mniedermaier/ZAStd`, runs its co-op through Supabase, a
-cloud service, which breaks the tailnet-only rule unless Supabase is self-hosted as well.
-Leave the slot empty rather than take that on.
+Co-op browser tower defense does exist, contrary to the first pass on this list. Six were
+examined on 27 December 2026. The problem is not that they don't exist, it is that the two
+with clean licences are old and built for a mouse, while the three that play well on a phone
+carry no licence at all. Nothing here is installed yet; it needs a decision.
 
-The stranger-runner slot is filled. Three runners had no licence file when checked on
+| Repo | Licence | Co-op | Touch | Last commit | Running it |
+|---|---|---|---|---|---|
+| https://github.com/towerstorm/game | **Apache-2.0** | up to 5 players | touch code in the frontend | Sep 2018 | CoffeeScript and PixiJS, 41 MB. A 2013-era stack — real work to stand up. |
+| https://github.com/project-trio/td | **ISC** | multiplayer | none found | Aug 2021 | three.js, Vue and socket.io. No Dockerfile. Mouse game. |
+| https://github.com/satoLG/defend_the_crystal | **none** | 1–4, pick a class | **yes** | Sep 2026 | Node and Socket.IO, authoritative server, ~18 Hz snapshots. npm workspaces monorepo. The best phone fit of the six. |
+| https://github.com/maxicorppllc/TDOnline | **none** | yes, party codes | none found | Oct 2026 | **Has a Dockerfile.** One command serves client and server on one port. The easiest to run. |
+| https://github.com/ROOZ-BEH-T2565/tower-defense | **none** | 2–4, shared base and gold | none found | Nov 2026 | `node server/server.js` on port 8080, built for everyone on one network. The host's browser runs the simulation, which means the game ends if the host closes the tab. |
+| https://github.com/mniedermaier/ZAStd | not checked | yes | — | — | Co-op runs through Supabase, a cloud service. **Fails the tailnet rule** unless Supabase is self-hosted too. |
+
+None of the three recent ones mentions a licence even in its README. Given that four authors
+have already granted permission when asked, the two worth asking are **satoLG** (best on
+phones) and **maxicorppllc** (easiest to run), and **ayhoung**, to restore the original.
+
+### The stranger-runner slot is filled
+
+Three runners had no licence file when checked on
 27 December 2026 and their authors were asked; all three granted permission the same day, so
 Metro Dash 3D, Endless Runner (Ultimate Edition) and void-runner are now on the list above.
 
