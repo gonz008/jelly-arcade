@@ -230,6 +230,12 @@ carry no licence at all. Nothing here is installed yet; it needs a decision.
 | https://github.com/ROOZ-BEH-T2565/tower-defense | **none** | 2–4, shared base and gold | none found | Nov 2026 | `node server/server.js` on port 8080, built for everyone on one network. The host's browser runs the simulation, which means the game ends if the host closes the tab. |
 | https://github.com/mniedermaier/ZAStd | not checked | yes | — | — | Co-op runs through Supabase, a cloud service. **Fails the tailnet rule** unless Supabase is self-hosted too. |
 
+**Closest to the lost original:** `satoLG/defend_the_crystal` on the game itself — three.js
+in 3D, towers built as a maze, a lobby with five-letter room codes, upgrade and sell, wave
+after wave — everything but the packaging. `maxicorppllc/TDOnline` is closest on packaging:
+one Node process serving client and multiplayer on one port, a Dockerfile, and a solo
+practice mode against bots, exactly as the original was built. Neither is both.
+
 None of the three recent ones mentions a licence even in its README. Given that four authors
 have already granted permission when asked, the two worth asking are **satoLG** (best on
 phones) and **maxicorppllc** (easiest to run), and **ayhoung**, to restore the original.
