@@ -1,0 +1,197 @@
+# Game sources
+
+Where each game comes from, how it has to run, and what has to be done to it before the
+arcade can show it. Checked 27 December 2026.
+
+**What "checked" means here.** Every repository link below was confirmed to exist on GitHub
+on that date. The licence column is what the project's roster recorded, and it has **not**
+been re-read from the repository. Read the `LICENSE` file in each clone before the game goes
+in, and stop on anything that has no licence file.
+
+**House rules that apply to all of them.**
+
+- Tailscale only. No port forwarding, no public tunnel, ever.
+- Clones of commercial games and fan-works are personal use for this household only.
+- The library folder is read only to the arcade. Games are placed by hand, never deleted
+  automatically.
+- A new game arrives hidden. It only appears to the family after it is given a genre and a
+  device setting in the manager.
+
+---
+
+## How to install a static game
+
+A static game is a folder of files that a web server can hand out as they are. These drop
+straight into the library.
+
+```sh
+# 1. Clone into a scratch folder, not into the library
+cd /tmp
+git clone --depth 1 https://github.com/OWNER/REPO.git game-src
+
+# 2. Read the licence before going further
+cat game-src/LICENSE*        # stop here if there is no licence file
+
+# 3. Check it is really static: an index.html at the top, no build step in the README
+ls game-src/index.html
+
+# 4. Drop the .git folder and anything that is not the game
+rm -rf game-src/.git
+
+# 5. Move it into the library under a plain lowercase slug
+mv game-src /mnt/user/games/html/my-game
+
+# 6. Fix ownership so the arcade can read it
+chown -R 99:100 /mnt/user/games/html/my-game
+```
+
+Then add the two files the arcade wants, inside the game folder:
+
+**`game.json`**
+
+```json
+{
+  "title": "My Game",
+  "description": "One line the family will read.",
+  "genre": "puzzle-logic",
+  "players": { "minP": 1, "maxP": 1 },
+  "platform": "touch",
+  "metric_type": "score",
+  "entry": "index.html",
+  "thumb": "thumb.svg"
+}
+```
+
+`platform` is `touch`, `both` or `desktop-only`. `metric_type` is `none`, `score`, `points`,
+`wins`, `waves`, `progression`, `time`, `completion_time`, `guesses` or `moves`.
+
+**The score hook**, added to the game's entry HTML so scores reach the leaderboard:
+
+```html
+<script src="/arcade.js"></script>
+```
+
+and then, wherever the game ends a round, one line of its own code:
+
+```js
+Arcade.score(finalScore);
+```
+
+Without that line the game still plays, but the manager flags it as having no hook and no
+scores are ever saved.
+
+Last, rescan from the manager at `/admin` so the new folder is picked up.
+
+## How to install a game that needs a build
+
+Some of these are source code, not a finished page. The README says `npm install` and
+`npm run build`. Build it on the server or on a PC, then treat the **output folder**
+(`dist`, `build` or `public`) as the static game and follow the recipe above.
+
+## How to install a game that needs its own server
+
+These are not folders. Each one is a program that has to keep running, with its own port and
+usually its own container. They do not go in `/mnt/user/games/html` and the arcade cannot
+scan them. Each needs its own Compose service, its own port from the port register, and a
+link added to the arcade by hand. Treat each as a separate small project, one at a time, and
+check memory with `docker stats` before adding the next.
+
+---
+
+## Batch 1 — the five to start with
+
+Static or near enough, phone friendly, and all with a real licence.
+
+| Game | Repository | Licence on record | Notes |
+|---|---|---|---|
+| Klondike Solitaire | https://github.com/AashishChakravarty/solitaire | MIT | Static. Scores as `score`. |
+| Mahjong (solitaire) | https://github.com/ffalt/mah | MIT | Ships a Docker image too, but a static build works. 56 boards, built-in tutorial. Metric `time`. |
+| Wordle | https://github.com/ollyrowe/wordle | MIT | React, so it needs `npm run build`. Metric `guesses`. Replaces the roster's dead `reactle` link. |
+| Vampire Survivors (canvas) | https://github.com/ricardo-foundry/canvas-vampire-survivors | MIT | Static, on-screen joystick, iOS polish. Test on a real iPhone; if it misbehaves, swap in neon-survivor below. |
+| Match-3 | https://github.com/remarkablegames/match3 | MIT | Static. Touch, mouse and keyboard all work. Metric `score`. |
+
+---
+
+## Static, drop straight in
+
+| Game | Repository | Licence on record | Notes |
+|---|---|---|---|
+| Hextris | https://github.com/Hextris/hextris | GPL-3.0 | **Strip the Monero miner `<script>` from `index.html` before installing.** Unmaintained since 2023. |
+| VoxJong (3D mahjong) | https://github.com/LayoutitStudio/voxjong | GPL-3.0 | Static, CSS 3D. |
+| SET solitaire | https://github.com/grigorysolomatov/set-game | confirm | Static. |
+| neon-survivor | https://github.com/majeongsu72-jpg/neon-survivor | confirm | Zero build, native ES modules. The backup for Vampire Survivors. |
+| Neon Pinball | https://github.com/pookyl/pinball | confirm | Static. |
+| Grooveline Pinball | https://github.com/nexlineai/grooveline-pinball | confirm (fonts OFL) | Has its own score API — point it at `/api/scores`. The cleanest hook example of the lot. |
+| FireRed-RPG | https://github.com/blackscythe123/FireRed-RPG | fan-work, Nintendo IP | Personal use, tailnet only. On-screen D-pad, 20 species, save codes. |
+| conducted | https://github.com/githumps/conducted | fan-work | Personal use, tailnet only. Also the source of the `mobile-controls.js` touch layer to lift into keyboard-only games. |
+| Ludus | https://github.com/Mcfunkypants/Ludus | MIT | Platformer. Metric `completion_time`. |
+| Endless Runner | https://github.com/MehediNoorNeo/Endless-Runner-Game | MIT | Static. |
+| Arkanoid | https://github.com/bocaletto-luca/Arkanoid | GPL-3.0 | Static, several input types. |
+| GameNest | https://github.com/absswds/GameNest | confirm | 32 small games in one folder. Decide whether it goes in as one entry or gets split. |
+| PlugIdle | https://github.com/NickOverstreet/PlugIdle | confirm | Saves to the browser today. Server saves would need the sign-in work, which is not built. |
+| LineSledder | https://github.com/Logdegret/LineSledder | confirm | A toy, no leaderboard. `metric_type: none`. |
+| Armor Alley | https://github.com/scottschiller/ArmorAlley | code open, art by permission | Plays solo from a folder. Its online mode needs a server. |
+| Tower Defense | https://github.com/Casmo/tower-defense | MIT | Three.js, solo. Replaces the roster's dead `ayhoung/open-tower-defense`, and is solo rather than co-op. |
+| Crossword (exolve) | https://github.com/viresh-ratnakar/exolve | MIT | A crossword engine, not puzzles. You supply the puzzles, and the timer needs hooking. |
+| Neon Racer | https://github.com/superagenticuser/lowpoly-racer | confirm | Solo time trial, not multiplayer. |
+
+### Static but needs work first
+
+| Game | Repository | What it needs |
+|---|---|---|
+| Classic shmup | https://github.com/Chmood/shmup | Touch controls |
+| Shadow shmup | https://github.com/flo-bit/shadow-shmup | Touch controls. Licence is CC BY-NC, so personal use only. |
+| Sokoban | https://github.com/klevze/sokoban | Swipe or D-pad |
+| Asteroids | https://github.com/dmcinnes/HTML5-Asteroids | Keyboard only. Mark `desktop-only`, or add touch. Roster's `dmcinnes/asteroids` link was wrong; this is the real one. |
+| Slay the Web | https://github.com/oskarrough/slaytheweb | Build step |
+| Monkeytype | https://github.com/monkeytypegame/monkeytype | Build step, frontend only. Keyboard game, so `desktop-only`. |
+| open-taiko | https://github.com/sammwyy/open-taiko | You supply songs and beat charts per song. The slowest of these to finish. |
+| Pinball2DMulti | https://github.com/gunstein/Pinball2DMulti | Rust and WebAssembly build. Heavier than the rest. |
+
+---
+
+## Needs its own server — not folder installs
+
+One at a time, each with its own container and port.
+
+| Game | Repository | Shape |
+|---|---|---|
+| Codenames | https://github.com/Schluggi/codenames | Docker image. Classic and picture modes. The easiest of this group. |
+| Coup | https://github.com/8tp/Coup | Node. Has AI opponents. |
+| Fake Artist | https://github.com/kcgidw/fao | Node. Draw on your phone. |
+| Secret Hitler | https://github.com/Allexandere/SH | Node, no database. Art is CC BY-NC-SA. |
+| scribble.rs | https://github.com/scribble-rs/scribble.rs | Go, Docker. Draw and guess. |
+| Werewolf | https://github.com/AlecM33/werewolf | Node. Deals hidden roles to each phone. |
+| binb | https://github.com/lpinca/binb | Node plus Redis. Guess the song. |
+| Claude Ware | https://github.com/guillermoscript/minigames | **No licence file. Blocked** until the author grants one. Needs PocketBase. |
+| VirtualTabletop | https://github.com/arnoldsmith86/virtualtabletop | Official Docker, no database. Brings chess and much else. |
+| mario-catan | https://github.com/MarioCakeDev/mario-catan | Node, mobile first. Catan clone, personal use. |
+| Terraforming Mars | https://github.com/terraforming-mars-ce/terraforming-mars | Node plus Postgres. Cramped on a phone. |
+| Star Realms | https://github.com/shawnt1790/star-realms-app | Needs a Dockerfile written. State is in memory. |
+| gamehub | https://github.com/Host-It-Labs/gamehub | Original designs, so the licence is clean. |
+| Mahjong (4 player) | https://github.com/sshield01/mahjong | Needs a Dockerfile. Author says it is not thoroughly tested. |
+| TOSIOS | https://github.com/halftheopposite/TOSIOS | Node. Top-down shooter. |
+| Tanks | https://github.com/x100proof/tanks | Node. |
+| Websocket tank | https://github.com/JoshCap20/websocket-multiplayer-tank-game | Node. |
+| Suroi | https://github.com/HasangerGames/suroi | Battle royale, heavier. |
+| survev | https://github.com/survev/survev | Battle royale, heavier. |
+| Stendhal | https://github.com/arianne/stendhal | Java. The heaviest thing on the list. Leave it until last and watch memory. |
+
+---
+
+## Still needs a source
+
+The roster names these but never recorded a repository, so there is nothing to clone yet.
+Each needs a search and a licence check before it can be planned.
+
+Picross · Zuma · Tower (stack) · Fodi Free Survivors · Seedship · Twine stories ·
+Infectors · solo trivia · QuizDock · micro-racing · Flappy Race
+
+Two links in the roster are dead and should be treated as gone: `SceneCraft/stunt-run` and
+`ayhoung/open-tower-defense`.
+
+## Deliberately left out
+
+- **PolyTrack** — sold as a paid game. The GitHub copies look like unofficial re-hosts.
+- **Among Us in any form** — not being pursued.
+- Anything with no licence file, until its author grants one.
