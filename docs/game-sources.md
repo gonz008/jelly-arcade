@@ -99,7 +99,7 @@ check memory with `docker stats` before adding the next.
 
 ---
 
-## Batch 1 — the four to start with
+## Batch 1 — the five to start with
 
 Static or near enough, phone friendly, and all with a real licence.
 
@@ -107,6 +107,7 @@ Static or near enough, phone friendly, and all with a real licence.
 |---|---|---|---|
 | Klondike Solitaire | https://github.com/AashishChakravarty/solitaire | MIT | Static. Scores as `score`. |
 | Mahjong (solitaire) | https://github.com/ffalt/mah | MIT | Ships a Docker image too, but a static build works. 56 boards, built-in tutorial. Metric `time`. |
+| Wordle | https://github.com/modem7/react-wordle | MIT | Chosen 27 Dec 2026. React and Tailwind, so `npm install` then a build; serve the build output as a static folder rather than running its Docker image. Archived by its owner in May 2023, so it gets no further changes — fine for a word game on the tailnet. Its words will not match the New York Times puzzle of the day. Sharing needs HTTPS, so expect that button not to work. Metric `guesses`. |
 | Vampire Survivors (canvas) | https://github.com/ricardo-foundry/canvas-vampire-survivors | MIT | Static, on-screen joystick, iOS polish. Test on a real iPhone; if it misbehaves, swap in neon-survivor below. |
 | Match-3 | https://github.com/remarkablegames/match3 | MIT | Static. Touch, mouse and keyboard all work. Metric `score`. |
 
@@ -142,6 +143,7 @@ Static or near enough, phone friendly, and all with a real licence.
 | Classic shmup | https://github.com/Chmood/shmup | Touch controls |
 | Shadow shmup | https://github.com/flo-bit/shadow-shmup | Touch controls. Licence is CC BY-NC, so personal use only. |
 | Sokoban | https://github.com/klevze/sokoban | Swipe or D-pad |
+| Asteroids | https://github.com/dmcinnes/HTML5-Asteroids | Chosen 27 Dec 2026. MIT, static, no build. It carries an `ipad.js`, so some touch support exists, but nobody has tested it — install as `desktop-only` and promote it to `touch` only after someone plays it on a phone. The code is old, down to jQuery 1.4.1. |
 | Slay the Web | https://github.com/oskarrough/slaytheweb | Build step |
 | Monkeytype | https://github.com/monkeytypegame/monkeytype | Build step, frontend only. Keyboard game, so `desktop-only`. |
 | open-taiko | https://github.com/sammwyy/open-taiko | You supply songs and beat charts per song. The slowest of these to finish. |
@@ -186,16 +188,14 @@ Each needs a search and a licence check before it can be planned.
 Picross · Zuma · Tower (stack) · Fodi Free Survivors · Seedship · Twine stories ·
 Infectors · solo trivia · QuizDock · micro-racing · Flappy Race
 
-**Wordle** and **Asteroids** sit here too. Their roster links are dead and no substitute is to
-be used for either — the game itself is still wanted, so a source has to be chosen before
-either can be installed. Do not clone these; they return nothing:
+Three more roster links are dead and should be treated as gone. Do not clone these; they
+return nothing.
 
-- Wordle — the roster recorded only the name `reactle`, which points to
-  `https://github.com/cwackerfuss/react-wordle`.
-- Asteroids — `https://github.com/dmcinnes/asteroids`.
-
-Two more roster links are dead and should be treated as gone: `SceneCraft/stunt-run` and
-`ayhoung/open-tower-defense`.
+- `https://github.com/cwackerfuss/react-wordle` — the roster recorded only the name
+  `reactle`, which points here. **Settled:** Wordle is now `modem7/react-wordle`, in batch 1.
+- `https://github.com/dmcinnes/asteroids` — the name was wrong. **Settled:** Asteroids is now
+  `dmcinnes/HTML5-Asteroids`, under "static but needs work".
+- `SceneCraft/stunt-run` and `ayhoung/open-tower-defense` — gone, with no replacement chosen.
 
 ## Deliberately left out
 
