@@ -262,6 +262,12 @@ It was installed and played in a browser here, rather than judged from its READM
   steering a mouse with a thumbstick. If controller play ever matters, TDOnline is still the
   most adaptable of the six, because it already has a builder character that placement could
   be anchored to instead of the cursor.
+- **On the household's Retroid handheld (1240×1080 near-square screen, D-pad, no analog
+  sticks), it does not work either.** Rendered at that viewport, the top bar overlaps itself,
+  the minimap covers half the tower hotbar and the chat covers the other half. The D-pad also
+  rules out the cursor-emulation route, since placing a tower means pointing at a tile. On
+  that device the touchscreen is the only usable input, which makes `defend_the_crystal`, the
+  one candidate with real touch handling, the better bet of the two.
 - **It pulls a font from Google.** Harmless, but on a tailnet with no internet it falls back to
   a system font. Vendor the font into the folder if that matters.
 
