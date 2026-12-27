@@ -6,7 +6,8 @@ arcade can show it. Checked 27 December 2026.
 **What "checked" means here.** Every repository link below was confirmed to exist on GitHub
 on that date. The licence column is what the project's roster recorded, and it has **not**
 been re-read from the repository. Read the `LICENSE` file in each clone before the game goes
-in, and stop on anything that has no licence file.
+in, and stop on anything that has no licence file, unless this list records permission
+granted by the author.
 
 **House rules that apply to all of them.**
 
@@ -98,7 +99,7 @@ check memory with `docker stats` before adding the next.
 
 ---
 
-## Batch 1 — the five to start with
+## Batch 1 — the four to start with
 
 Static or near enough, phone friendly, and all with a real licence.
 
@@ -106,7 +107,6 @@ Static or near enough, phone friendly, and all with a real licence.
 |---|---|---|---|
 | Klondike Solitaire | https://github.com/AashishChakravarty/solitaire | MIT | Static. Scores as `score`. |
 | Mahjong (solitaire) | https://github.com/ffalt/mah | MIT | Ships a Docker image too, but a static build works. 56 boards, built-in tutorial. Metric `time`. |
-| Wordle | https://github.com/ollyrowe/wordle | MIT | React, so it needs `npm run build`. Metric `guesses`. Replaces the roster's dead `reactle` link. |
 | Vampire Survivors (canvas) | https://github.com/ricardo-foundry/canvas-vampire-survivors | MIT | Static, on-screen joystick, iOS polish. Test on a real iPhone; if it misbehaves, swap in neon-survivor below. |
 | Match-3 | https://github.com/remarkablegames/match3 | MIT | Static. Touch, mouse and keyboard all work. Metric `score`. |
 
@@ -142,7 +142,6 @@ Static or near enough, phone friendly, and all with a real licence.
 | Classic shmup | https://github.com/Chmood/shmup | Touch controls |
 | Shadow shmup | https://github.com/flo-bit/shadow-shmup | Touch controls. Licence is CC BY-NC, so personal use only. |
 | Sokoban | https://github.com/klevze/sokoban | Swipe or D-pad |
-| Asteroids | https://github.com/dmcinnes/HTML5-Asteroids | Keyboard only. Mark `desktop-only`, or add touch. Roster's `dmcinnes/asteroids` link was wrong; this is the real one. |
 | Slay the Web | https://github.com/oskarrough/slaytheweb | Build step |
 | Monkeytype | https://github.com/monkeytypegame/monkeytype | Build step, frontend only. Keyboard game, so `desktop-only`. |
 | open-taiko | https://github.com/sammwyy/open-taiko | You supply songs and beat charts per song. The slowest of these to finish. |
@@ -163,7 +162,7 @@ One at a time, each with its own container and port.
 | scribble.rs | https://github.com/scribble-rs/scribble.rs | Go, Docker. Draw and guess. |
 | Werewolf | https://github.com/AlecM33/werewolf | Node. Deals hidden roles to each phone. |
 | binb | https://github.com/lpinca/binb | Node plus Redis. Guess the song. |
-| Claude Ware | https://github.com/guillermoscript/minigames | **No licence file. Blocked** until the author grants one. Needs PocketBase. |
+| Claude Ware | https://github.com/guillermoscript/minigames | **Cleared by the author, 27 December 2026.** The repository still carries no licence file, so keep the author's written permission with the project records, and keep the game on the tailnet for this household. Needs PocketBase. 156 microgames and 8 party modes, with its own scoreboard. |
 | VirtualTabletop | https://github.com/arnoldsmith86/virtualtabletop | Official Docker, no database. Brings chess and much else. |
 | mario-catan | https://github.com/MarioCakeDev/mario-catan | Node, mobile first. Catan clone, personal use. |
 | Terraforming Mars | https://github.com/terraforming-mars-ce/terraforming-mars | Node plus Postgres. Cramped on a phone. |
@@ -187,11 +186,20 @@ Each needs a search and a licence check before it can be planned.
 Picross · Zuma · Tower (stack) · Fodi Free Survivors · Seedship · Twine stories ·
 Infectors · solo trivia · QuizDock · micro-racing · Flappy Race
 
-Two links in the roster are dead and should be treated as gone: `SceneCraft/stunt-run` and
+**Wordle** and **Asteroids** sit here too. Their roster links are dead and no substitute is to
+be used for either — the game itself is still wanted, so a source has to be chosen before
+either can be installed. Do not clone these; they return nothing:
+
+- Wordle — the roster recorded only the name `reactle`, which points to
+  `https://github.com/cwackerfuss/react-wordle`.
+- Asteroids — `https://github.com/dmcinnes/asteroids`.
+
+Two more roster links are dead and should be treated as gone: `SceneCraft/stunt-run` and
 `ayhoung/open-tower-defense`.
 
 ## Deliberately left out
 
 - **PolyTrack** — sold as a paid game. The GitHub copies look like unofficial re-hosts.
 - **Among Us in any form** — not being pursued.
-- Anything with no licence file, until its author grants one.
+- Anything with no licence file, until its author grants one. Claude Ware was in this group
+  and has now been cleared.
