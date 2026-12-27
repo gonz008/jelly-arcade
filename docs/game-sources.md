@@ -132,7 +132,8 @@ Static or near enough, phone friendly, and all with a real licence.
 | PlugIdle | https://github.com/NickOverstreet/PlugIdle | confirm | Saves to the browser today. Server saves would need the sign-in work, which is not built. |
 | LineSledder | https://github.com/Logdegret/LineSledder | confirm | A toy, no leaderboard. `metric_type: none`. |
 | Armor Alley | https://github.com/scottschiller/ArmorAlley | code open, art by permission | Plays solo from a folder. Its online mode needs a server. |
-| Tower Defense | https://github.com/Casmo/tower-defense | MIT | Three.js, solo. Replaces the roster's dead `ayhoung/open-tower-defense`, and is solo rather than co-op. |
+| Tower Defense (no build) | https://github.com/oldj/html5-tower-defense | MIT, licence file read 27 Dec 2026 | Ships a prebuilt `build/` folder, so the game drops in with no build step at all — serve `build/` and point `entry` at `td.html`. No touch handling found in the code, so install as `desktop-only`. |
+| Tower Defense (3D) | https://github.com/Casmo/tower-defense | MIT | Three.js, solo. Kept as a second option. |
 | Crossword (exolve) | https://github.com/viresh-ratnakar/exolve | MIT | A crossword engine, not puzzles. You supply the puzzles, and the timer needs hooking. |
 | Neon Racer | https://github.com/superagenticuser/lowpoly-racer | confirm | Solo time trial, not multiplayer. |
 
@@ -144,6 +145,7 @@ Static or near enough, phone friendly, and all with a real licence.
 | Shadow shmup | https://github.com/flo-bit/shadow-shmup | Touch controls. Licence is CC BY-NC, so personal use only. |
 | Sokoban | https://github.com/klevze/sokoban | Swipe or D-pad |
 | Asteroids | https://github.com/dmcinnes/HTML5-Asteroids | Chosen 27 Dec 2026. MIT, static, no build. It carries an `ipad.js`, so some touch support exists, but nobody has tested it — install as `desktop-only` and promote it to `touch` only after someone plays it on a phone. The code is old, down to jQuery 1.4.1. |
+| Open Tower Defense | https://github.com/lorgan3/open-td | Build step (vite). **The pick of the tower defenses.** GPL-3.0, licence file read 27 Dec 2026. The play area grows outward each wave instead of following a fixed path, and its 1.0.0 release was a mobile pass over the menus. Touch handling is in the renderer, so `touch` is likely, but test it. The repository is 41 MB of art, so clone with `--depth 1`. Solo only. |
 | Slay the Web | https://github.com/oskarrough/slaytheweb | Build step |
 | Monkeytype | https://github.com/monkeytypegame/monkeytype | Build step, frontend only. Keyboard game, so `desktop-only`. |
 | open-taiko | https://github.com/sammwyy/open-taiko | You supply songs and beat charts per song. The slowest of these to finish. |
@@ -195,7 +197,33 @@ return nothing.
   `reactle`, which points here. **Settled:** Wordle is now `modem7/react-wordle`, in batch 1.
 - `https://github.com/dmcinnes/asteroids` — the name was wrong. **Settled:** Asteroids is now
   `dmcinnes/HTML5-Asteroids`, under "static but needs work".
-- `SceneCraft/stunt-run` and `ayhoung/open-tower-defense` — gone, with no replacement chosen.
+- `ayhoung/open-tower-defense` — the account is alive, but it holds a trading script, two
+  forks and a config tool, and no game of any kind. The entry was most likely wrong when it
+  was written rather than deleted since. **Settled:** `lorgan3/open-td` is the pick, with
+  `oldj/html5-tower-defense` as the no-build fallback. Neither is co-op, so the co-op
+  tower-defense slot stays empty — see below.
+- `SceneCraft/stunt-run` — never a GitHub project. Stunt Run is a free endless runner on a
+  film backlot that plays in the browser at `scenecraft.ink/games/stunt-run`; SceneCraft is a
+  website, not a GitHub account, so there was nothing to clone. Playable there, not
+  self-hostable. The "weird endless runner" slot is still open — see below.
+
+### Two slots that could not be filled
+
+**Co-op tower defense.** There is no co-op browser tower defense that can be self-hosted and
+left alone. The one real candidate, `mniedermaier/ZAStd`, runs its co-op through Supabase, a
+cloud service, which breaks the tailnet-only rule unless Supabase is self-hosted as well.
+Leave the slot empty rather than take that on.
+
+**A second, stranger endless runner.** Four were checked on 27 December 2026 and three were
+rejected for the licence rule, so nobody needs to check them again:
+
+- `mohamed-ibrahim-hamdi/endless-runner` (Metro Dash 3D) — a genuinely good fit otherwise:
+  3D, Three.js vendored in the repo, no build step, no CDN. **No LICENSE file.**
+- `faizankhan1428/Endless_Runner_Game` — README claims MIT. **No LICENSE file.**
+- `s71601500-prog/void-runner` — 3D with touch controls. **No LICENSE file.**
+
+A README saying "MIT" with no licence file in the repository is not a grant to rely on. Any of
+the three becomes usable the moment its author adds one, which is worth an ask.
 
 ## Deliberately left out
 
