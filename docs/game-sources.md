@@ -236,6 +236,30 @@ after wave — everything but the packaging. `maxicorppllc/TDOnline` is closest 
 one Node process serving client and multiplayer on one port, a Dockerfile, and a solo
 practice mode against bots, exactly as the original was built. Neither is both.
 
+#### If `defend_the_crystal` is the one chosen — what hosting it actually takes
+
+Its README describes a Vercel-and-Render deployment, which reads as cloud-only. It isn't. The
+code resolves its own server address, so a tailnet install is mostly config:
+
+1. **Build the client** with `npm ci && npm run build` in the repo root, and drop the web
+   build output into the library as an ordinary static game folder. No `VITE_SERVER_URL` is
+   needed: with that variable blank, the client connects to `http://<whatever host the page
+   was opened on>:3001`, so it follows the Tailscale address or the LAN address by itself.
+2. **Run the server** as its own small container: one dependency (socket.io) and
+   `node src/index.js`, with `PORT` from the environment. No Dockerfile ships with it, so
+   write a five-line one. It answers on `/health`, which suits the usual verify step.
+3. **Set `CLIENT_ORIGINS`** — this is the one step that will otherwise waste an evening. By
+   default the server accepts browser origins only from localhost and `*.vercel.app`, so a
+   page served from Gondor is refused with "origin not allowed". Set `CLIENT_ORIGINS` to both
+   origins the family uses, comma-separated: the Tailscale one and the LAN one, each with the
+   games port.
+4. **Register the new port** (3001 by default) alongside 8585 and 8586, and never forward it.
+5. **Leave the TURN variables unset.** The game has an optional WebRTC path with TURN
+   settings for hostile networks; over Tailscale, direct connections should work. Whether any
+   co-op mode depends on that path is the one thing to test rather than assume.
+6. **Scores** would be `waves`, and the arcade hook has to be added by hand, or the game gets
+   marked leaderboard-exempt.
+
 None of the three recent ones mentions a licence even in its README. Given that four authors
 have already granted permission when asked, the two worth asking are **satoLG** (best on
 phones) and **maxicorppllc** (easiest to run), and **ayhoung**, to restore the original.
