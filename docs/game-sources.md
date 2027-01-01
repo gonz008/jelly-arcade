@@ -130,7 +130,6 @@ Static or near enough, phone friendly, and all with a real licence.
 | Metro Dash 3D | https://github.com/mohamed-ibrahim-hamdi/endless-runner | **Cleared by the author, 27 December 2026.** No licence file in the repo, so keep the written permission with the project records. | The stranger runner, and the easiest 3D game on this list: five files, Three.js vendored in the repo, no build step and no CDN call, so it works with no internet. Subway-Surfers-style with original art. 1.2 MB. |
 | Endless Runner (Ultimate Edition) | https://github.com/faizankhan1428/Endless_Runner_Game | **Cleared by the author, 27 December 2026.** README says MIT but the repo has no licence file; keep the permission with the project records. | Canvas, mobile-responsive, with power-ups, difficulties and daily challenges. It carries a `package.json` and a `vercel.json`, but the game itself is `index.html` plus `assets` and `scripts` — serve the folder and check it runs before assuming a build is needed. |
 | Arkanoid | https://github.com/bocaletto-luca/Arkanoid | GPL-3.0 | Static, several input types. |
-| GameNest | https://github.com/absswds/GameNest | confirm | 32 small games in one folder. Decide whether it goes in as one entry or gets split. |
 | PlugIdle | https://github.com/NickOverstreet/PlugIdle | confirm | Saves to the browser today. Server saves would need the sign-in work, which is not built. |
 | LineSledder | https://github.com/Logdegret/LineSledder | confirm | A toy, no leaderboard. `metric_type: none`. |
 | Armor Alley | https://github.com/scottschiller/ArmorAlley | code open, art by permission | Plays solo from a folder. Its online mode needs a server. |
@@ -162,6 +161,7 @@ One at a time, each with its own container and port.
 
 | Game | Repository | Shape |
 |---|---|---|
+| GameNest | https://github.com/absswds/GameNest | Apache-2.0, licence read 31 Dec 2026. **A server, not a folder.** 51 LAN board, card and party games; has a Dockerfile and compose file. |
 | Codenames | https://github.com/Schluggi/codenames | Docker image. Classic and picture modes. The easiest of this group. |
 | Coup | https://github.com/8tp/Coup | Node. Has AI opponents. |
 | Fake Artist | https://github.com/kcgidw/fao | Node. Draw on your phone. |
@@ -187,11 +187,20 @@ One at a time, each with its own container and port.
 
 ## Still needs a source
 
-The roster names these but never recorded a repository, so there is nothing to clone yet.
-Each needs a search and a licence check before it can be planned.
+Sources traced on 31 December 2026. Each repository link below was confirmed to exist; read
+its licence file before installing.
 
-Picross · Zuma · Tower (stack) · Fodi Free Survivors · Seedship · Twine stories ·
-Infectors · solo trivia · QuizDock · micro-racing · Flappy Race
+| Game | Source | Notes |
+|---|---|---|
+| Tower (stack) | https://github.com/iamkun/tower_game | MIT |
+| Infectors | https://github.com/satanas/infectors | CC BY-NC-SA, personal use |
+| Solo trivia | https://github.com/splode/open-trivia-app | Licence not checked. Uses Open Trivia questions, so it may need internet |
+| QuizDock | https://github.com/quizdock/quiz-dock | Server install: needs PostgreSQL and Redis |
+| micro-racing | https://github.com/Mati365/micro-racing | Server install. MIT on record. Keyboard only |
+| Flappy Race | https://github.com/Jibby-Games/Flappy-Race | Godot build. MIT on record |
+
+Still no source: Picross, Zuma, Fodi Free Survivors (itch.io), Seedship (John Ayliff, not on
+GitHub), Twine stories.
 
 Three more roster links are dead and should be treated as gone. Do not clone these; they
 return nothing.
