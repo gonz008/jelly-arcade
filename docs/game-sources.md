@@ -162,6 +162,8 @@ One at a time, each with its own container and port.
 | Game | Repository | Shape |
 |---|---|---|
 | GameNest | https://github.com/absswds/GameNest | Apache-2.0, licence read 31 Dec 2026. **A server, not a folder.** 51 LAN board, card and party games; has a Dockerfile and compose file. |
+| TDOnline (co-op tower defense) | https://github.com/maxicorppllc/TDOnline | **Kept 31 Dec 2026. Ask the author first: no licence on record.** Has a Dockerfile. Desktop only. |
+| Defend the Crystal (co-op tower defense) | https://github.com/satoLG/defend_the_crystal | **Kept 31 Dec 2026. Ask the author first: no licence on record.** Static client plus small server on port 3001. Best phone fit. |
 | Codenames | https://github.com/Schluggi/codenames | Docker image. Classic and picture modes. The easiest of this group. |
 | Coup | https://github.com/8tp/Coup | Node. Has AI opponents. |
 | Fake Artist | https://github.com/kcgidw/fao | Node. Draw on your phone. |
@@ -185,7 +187,7 @@ One at a time, each with its own container and port.
 
 ---
 
-## Still needs a source
+## Added 31 December 2026
 
 Sources traced on 31 December 2026. Each repository link below was confirmed to exist; read
 its licence file before installing.
@@ -225,12 +227,12 @@ return nothing.
   website, not a GitHub account, so there was nothing to clone. Playable there, not
   self-hostable. The "weird endless runner" slot is still open — see below.
 
-### Co-op tower defense — candidates, none installed yet
+### Co-op tower defense — TDOnline and Defend the Crystal kept, neither installed yet
 
 Co-op browser tower defense does exist, contrary to the first pass on this list. Six were
 examined on 27 December 2026. The problem is not that they don't exist, it is that the two
 with clean licences are old and built for a mouse, while the three that play well on a phone
-carry no licence at all. Nothing here is installed yet; it needs a decision.
+carry no licence at all. Nothing here is installed yet. TDOnline and Defend the Crystal were kept on 31 December 2026.
 
 | Repo | Licence | Co-op | Touch | Last commit | Running it |
 |---|---|---|---|---|---|
