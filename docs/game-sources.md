@@ -198,9 +198,11 @@ its licence file before installing.
 | QuizDock | https://github.com/quizdock/quiz-dock | Server install: needs PostgreSQL and Redis |
 | micro-racing | https://github.com/Mati365/micro-racing | Server install. MIT on record. Keyboard only |
 | Flappy Race | https://github.com/Jibby-Games/Flappy-Race | Godot build. MIT on record |
+| Fodi Free Survivors | https://fodi.itch.io/free-version-survivors | Download the HTML5 zip. Code MIT, art CC-BY |
+| Picross | https://github.com/davidje13/nonogram | A new suggestion, not on the roster. GPL-3.0 per a repository index; check the file |
 
-Still no source: Picross, Zuma, Fodi Free Survivors (itch.io), Seedship (John Ayliff, not on
-GitHub), Twine stories.
+Still no link: Zuma (the roster names a CodePen called "SVG Path Zuma"), Seedship (by John
+Ayliff) and Twine stories (Twine is a writing tool, so stories have to be chosen or written).
 
 Three more roster links are dead and should be treated as gone. Do not clone these; they
 return nothing.
