@@ -8,6 +8,19 @@ METRICS = ("none", "score", "points", "wins", "waves", "progression", "time", "c
 LOWER_IS_BETTER = {"time", "completion_time", "guesses", "moves"}
 PLATFORMS = ("touch", "both", "desktop-only")
 HOOK = re.compile(r"arcade\.js|arcade:score|/api/scores")
+EMBED = re.compile(r"/ext/[A-Za-z0-9._~/-]{1,120}")
+
+
+def clean_embed(v):
+    """A path under /ext/ on the games origin, never a URL.
+
+    The iframe src is built from this, so anything that could name another host
+    has to be impossible rather than merely discouraged: a value that is not a
+    plain /ext/ path is dropped, and the game is treated as having none."""
+    if not isinstance(v, str): return ""
+    v = v.strip()
+    if ".." in v or "\\" in v or "//" in v[1:] or not EMBED.fullmatch(v): return ""
+    return v if v.endswith("/") else v + "/"
 
 
 def slugify(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60] or "game"
@@ -65,6 +78,10 @@ def read_manifest(d):
     elif isinstance(m.get("mobile"), bool): out["platform"] = "both" if m["mobile"] else "desktop-only"
     if m.get("metric_type") in METRICS: out["metric"] = m["metric_type"]
     if isinstance(m.get("cap"), (int, float)) and not isinstance(m["cap"], bool) and m["cap"] > 0: out["cap"] = m["cap"]
+    if clean_embed(m.get("embed_path")): out["embed_path"] = clean_embed(m["embed_path"])
+    # A game another container serves keeps its own files, so the folder can't be
+    # searched for the hook. The manifest says whether that game sends scores.
+    if isinstance(m.get("hook"), bool): out["hook"] = m["hook"]
     return out
 
 
@@ -101,9 +118,13 @@ def scan():
                 g = db.one(slug); found["new"].append(m["title"]); db.log("scan", f"Found {m['title']} in {n}")
             elif g["missing"]:
                 found["back"].append(g["title"]); db.log("scan", f"{g['title']} is back")
-            vals = {k: v for k, v in m.items() if k not in ("entry", "thumb") and k not in g["edited"]}
+            vals = {k: v for k, v in m.items() if k not in ("entry", "thumb", "embed_path", "hook") and k not in g["edited"]}
             if "subs" in vals: vals["subs"] = json.dumps(vals["subs"])
-            vals.update(entry=entry, thumb=thumb, hook=int(has_hook(d)), missing=0, last_seen=now)
+            embed = m.get("embed_path", "")
+            # Set straight from the folder every scan, like entry and thumb: these
+            # describe how the game is served, so removing one takes effect.
+            vals.update(entry=entry, thumb=thumb, embed_path=embed, missing=0, last_seen=now,
+                        hook=int(m.get("hook", False)) if embed else int(has_hook(d)))
             db.run(f"UPDATE game SET {','.join(k + '=?' for k in vals)} WHERE slug=?", *vals.values(), g["slug"])
         for n, g in known.items():
             if n not in names and not g["missing"]:
@@ -117,7 +138,7 @@ def problems(g):
     """(blocks showing it, worth fixing)"""
     stop, warn = [], []
     if g["missing"]: stop.append("folder missing")
-    elif not g["entry"]: stop.append("no page to open")
+    elif not g["entry"] and not g["embed_path"]: stop.append("no page to open")
     if not g["genre"]: stop.append("needs a genre")
     if not g["platform"]: stop.append("needs a device")
     if not g["subs"]: warn.append("no subgenre")

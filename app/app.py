@@ -71,6 +71,14 @@ def games_url():
     if GAMES_URL: return GAMES_URL
     host = urlparse("//" + request.host).hostname or "localhost"
     return f"{request.scheme}://{'[' + host + ']' if ':' in host else host}:{GAMES_PORT}"
+def game_src(g):
+    """Where the iframe points. embed_path is joined onto the games origin, so a
+    game served by another container stays on that one origin and the arcade page
+    cannot be made to embed anything off this machine."""
+    if g["embed_path"]: return games_url() + g["embed_path"]
+    return f"{games_url()}/{g['slug']}/{quote(g['entry'])}"
+
+
 def same_origin():
     o = request.headers.get("Origin"); return o is None or urlparse(o).netloc == request.host
 
@@ -140,9 +148,9 @@ def api_arcade():
 @app.get("/game/<slug>")
 def play(slug):
     g = db.one(slug)
-    if not g or not g["entry"] or g["missing"] or (g["state"] != "shown" and not is_admin()): abort(404)
+    if not g or not (g["entry"] or g["embed_path"]) or g["missing"] or (g["state"] != "shown" and not is_admin()): abort(404)
     who = [r["p"] for r in db.rows("SELECT MIN(player) p FROM score GROUP BY player COLLATE NOCASE ORDER BY MAX(ts) DESC LIMIT 8")]
-    return render_template("game.html", g=g, src=f"{games_url()}/{g['slug']}/{quote(g['entry'])}", origin=games_url(), board=board(g), who=who)
+    return render_template("game.html", g=g, src=game_src(g), origin=games_url(), board=board(g), who=who)
 
 
 @app.get("/thumb/<slug>")
