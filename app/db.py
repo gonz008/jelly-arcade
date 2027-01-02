@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS game(
   min_p INTEGER NOT NULL DEFAULT 1, max_p INTEGER NOT NULL DEFAULT 1,
   platform TEXT NOT NULL DEFAULT '', metric TEXT NOT NULL DEFAULT 'none', cap REAL,
   entry TEXT NOT NULL DEFAULT '', thumb TEXT NOT NULL DEFAULT '',
+  embed_path TEXT NOT NULL DEFAULT '',
   hook INTEGER NOT NULL DEFAULT 0, missing INTEGER NOT NULL DEFAULT 0,
   edited TEXT NOT NULL DEFAULT '[]',
   state TEXT NOT NULL DEFAULT 'hidden' CHECK(state IN('hidden','waiting','shown')),
@@ -27,6 +28,17 @@ CREATE INDEX IF NOT EXISTS play_slug ON play(slug,ts);
 CREATE TABLE IF NOT EXISTS event(id INTEGER PRIMARY KEY, ts REAL NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 """
+
+# CREATE TABLE IF NOT EXISTS leaves a table that already exists alone, so a new
+# column needs an ALTER. Each entry here runs once, only where it is missing.
+ADD_COLUMNS = [("game", "embed_path", "TEXT NOT NULL DEFAULT ''")]
+
+
+def migrate(c):
+    for table, col, decl in ADD_COLUMNS:
+        if col not in {r["name"] for r in c.execute(f"PRAGMA table_info({table})")}:
+            c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+
 
 TAGS = {
  "genres": [["action-arcade","Action & Arcade"],["puzzle-logic","Puzzle & Logic"],["strategy-tactics","Strategy & Tactics"],
@@ -48,7 +60,7 @@ def conn():
         c = sqlite3.connect(path, timeout=15, isolation_level=None)
         c.row_factory = sqlite3.Row
         c.execute("PRAGMA journal_mode=WAL")
-        c.executescript(SCHEMA)
+        c.executescript(SCHEMA); migrate(c)
         _local.c, _local.path = c, path
     return c
 

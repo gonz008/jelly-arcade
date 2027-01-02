@@ -150,3 +150,43 @@ def test_staple_choices(lib):
 def test_repeating_picks_and_reroll_history(lib):
     names(9, lib); cfg(cycle=2, promote="off"); R.advance(D0); db.run("INSERT INTO pin VALUES(2,'A','g05')"); rs = run(5); assert [r["slots"][0]["slug"] == "g05" for r in rs] == [True, False, True, False, True]
     cfg(promote="percent"); r = run(1)[0]; assert r["promoted"]; R.advance(R.live()["start"], True); assert R.live()["promoted"] == r["promoted"]
+
+
+def test_embed_path_must_stay_on_this_machine():
+    # Anything that could name another host is dropped rather than trusted.
+    for bad in ("https://evil.test/x", "//evil.test/x", "/ext/../../etc", "/ext/a/../../b",
+                "/games/x", "ext/x", "/ext/", "", "  ", None, 5, True, "/ext/a\\b",
+                "http://127.0.0.1:8454/ext/a", "/ext/a?x=1", "/ext/a#f", "/ext/a b"):
+        assert scanner.clean_embed(bad) == "", bad
+    # A plain path is kept, and always ends in a slash so it joins cleanly.
+    assert scanner.clean_embed("/ext/tanks") == "/ext/tanks/"
+    assert scanner.clean_embed("/ext/tanks/") == "/ext/tanks/"
+    assert scanner.clean_embed("  /ext/sub/game-2.0_x~y  ") == "/ext/sub/game-2.0_x~y/"
+
+
+def test_embedded_game_needs_no_files(lib):
+    # The folder holds only a manifest: the game itself lives in another container.
+    s = lib("tanks", page=False, embed_path="/ext/tanks", metric="wins", hook=True)
+    g = db.one(s)
+    assert g["embed_path"] == "/ext/tanks/" and g["entry"] == ""
+    # No page on disk is no longer a reason it can't be shown, and the manifest is
+    # what says it sends scores, since its files can't be searched for the hook.
+    assert scanner.problems(g)[0] == [] and g["hook"] == 1
+    assert "doesn't send scores yet" not in scanner.problems(g)[1]
+
+    # A bad path is dropped, and then it is a game with no page again.
+    (lib.dir / "tanks" / "game.json").write_text(json.dumps(
+        {"title": "tanks", "genre": "puzzle-logic", "platform": "both", "embed_path": "https://evil.test/x"}))
+    scanner.scan(); g = db.one(s)
+    assert g["embed_path"] == "" and "no page to open" in scanner.problems(g)[0]
+
+
+def test_embed_path_column_is_added_to_an_existing_database(tmp_path, monkeypatch):
+    # A database made before this column existed must gain it, not crash.
+    monkeypatch.setattr(db, "DATA", str(tmp_path / "old"))
+    c = db.conn()
+    c.execute("ALTER TABLE game DROP COLUMN embed_path")
+    assert "embed_path" not in {r["name"] for r in c.execute("PRAGMA table_info(game)")}
+    db.migrate(c)
+    assert "embed_path" in {r["name"] for r in c.execute("PRAGMA table_info(game)")}
+    db.migrate(c)  # running it again changes nothing

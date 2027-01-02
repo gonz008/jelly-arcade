@@ -63,3 +63,13 @@ def test_game_files(lib):
     lib("snake"); (lib.dir / "snake" / ".git").mkdir(); (lib.dir / "snake" / ".git" / "config").write_text("x"); (lib.dir / "secret.txt").write_text("s"); f = A.files.test_client()
     assert f.get("/snake/index.html").status_code == 200 and f.get("/snake/").location.endswith("/snake/index.html") and f.get("/arcade.js").status_code == 200
     for u in ("/snake/.git/config", "/snake/../secret.txt", "/snake/%2e%2e/secret.txt", "/snake/..%2fsecret.txt", "/none/index.html"): assert f.get(u).status_code == 404, u
+
+
+def test_embedded_game_page(lib, monkeypatch):
+    lib("tanks", page=False, embed_path="/ext/tanks", metric="wins", hook=True)
+    monkeypatch.setattr(A, "GAMES_URL", "https://morgul.example:8454")
+    c = client(); r = c.get("/game/tanks")
+    assert r.status_code == 200 and 'src="https://morgul.example:8454/ext/tanks/"' in r.text
+    # Scores still have to come from the arcade page, exactly as for a local game.
+    assert score(c, 3, "Sam", "tanks").json["rank"] == 1
+    assert score(c, 3, "Sam", "tanks", headers={"Origin": "http://localhost:8586"}).status_code == 400
